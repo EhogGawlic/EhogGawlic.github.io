@@ -1,14 +1,4 @@
-// GPU broadphase + narrowphase for position-based (Verlet) ball collisions.
-//
-// Per iteration, three dispatches share one bind group:
-//   clearGrid : reset the per-cell linked-list heads
-//   buildGrid : every SMALL ball pushes itself onto its cell's linked list (atomicExchange)
-//   collide   : one thread per ball computes ONLY its own position correction (Jacobi style)
-//                 small ball -> its 3x3 neighbouring cells + every BIG ball
-//                 big ball   -> every other ball (big balls are not in the grid)
-//
-// Big balls are kept out of the grid so one huge ball can't inflate the cell size.
-// Contact rules mirror Obj.collideball (phys.js) / collideBalls (main.cpp).
+// mostly ai cus i dont understand this. Tried it once. Sucked.
 
 struct Body {
     pos: vec2f,
