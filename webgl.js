@@ -84,9 +84,9 @@ function genBallData(ballz){ // *clears throat*
     let data = new Float32Array(ballz.length*12) // 12 is stride (floats/ball): pos X, pos Y, radius, RGBA, RGBA (outline), outline thickness
     for (let i = 0; i < ballz.length; i++){
         const ptr = i*12
-        data[ptr] = ballz[i].p.x
-        data[ptr+1] = ballz[i].p.y
-        data[ptr+2] = ballz[i].r * (ballz[i].liquid ? 1.5 : 1)
+        data[ptr] = ballz[i].p.x+emv.x
+        data[ptr+1] = ballz[i].p.y+emv.y
+        data[ptr+2] = ballz[i].r * (ballz[i].liquid ? 2 : 1)
         data[ptr+3] = ballz[i].c[0] / 255
         data[ptr+4] = ballz[i].c[1] / 255
         data[ptr+5] = ballz[i].c[2] / 255
@@ -95,14 +95,14 @@ function genBallData(ballz){ // *clears throat*
             data[ptr+7] = ballz[i].c[0] / 255
             data[ptr+8] = ballz[i].c[1] / 255
             data[ptr+9] = ballz[i].c[2] / 255
-            data[ptr+10] = 0.6
+            data[ptr+10] = 0.5
             data[ptr+11] = 0.5
         } else {
             data[ptr+7] = 0
             data[ptr+8] = 0
             data[ptr+9] = 0
             data[ptr+10] = 1
-            data[ptr+11] = 0.05
+            data[ptr+11] = 1 / ballz[i].r //1px
         }
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, instanceBuffer)
