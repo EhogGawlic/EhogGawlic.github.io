@@ -124,14 +124,14 @@ upgrades.forEach((upg, ind)=>{
         if (upg.type == "mult"){
             juice -= upg.cost
             upg.value = fmt(upg.value * upg.step)
-            upg.cost = fmt(upg.cost * upg.step*1.066667)
+            upg.cost = fmt(upg.cost * upg.step*1.33334)
             upg.lvl++
         }
         
         if (upg.type == "wine"){
             juice -= upg.cost
             upg.value = fmt(upg.value * upg.step)
-            upg.cost = fmt(upg.cost * upg.step*1.066667)
+            upg.cost = fmt(upg.cost * upg.step*1.33334)
             upg.lvl++
         }
         if (upg.type == "auto"){
