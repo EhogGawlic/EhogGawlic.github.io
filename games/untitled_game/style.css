@@ -1,0 +1,147 @@
+* {
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+}
+body{
+    background-color: #ffe0bb;
+}
+#main{
+    position: fixed;
+    top: 40px;
+    left: 40px;
+    bottom: 40px;
+    right: 40px;
+    border-radius: 20px;
+    background-color: white;
+    padding: 20px;
+}
+#mainmain{
+    container-type: size;
+    position: absolute;
+    top: 6em;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    border-radius: 20px;
+    background-color: #fff1df;
+}
+#theButton{
+    position: absolute;
+    left: 50px;
+    top: 50px;
+    bottom: 50px;
+    border-radius: 100%;
+    background-color: #0088ff;
+    aspect-ratio: 1;
+    border-width: 10px;
+    border-color: #004488;
+    font-size: 50px;
+    font-weight: 1000;
+    cursor: pointer;
+}
+@keyframes clickyBig {
+    from{
+        transform: translate(0px,0px);
+        background-color: #0088ff;
+        
+    }
+    to{
+        transform: translate(10px,10px);
+        background-color: #0066aa;
+
+    }
+}
+@keyframes clicky {
+    from{
+        transform: translate(0px,0px);
+        
+    }
+    to{
+        transform: translateY(5px);
+
+    }
+}
+#theButton:active{
+    animation: clickyBig 0.07s ease forwards;
+    cursor: grabbing;
+}
+#juicelbl{
+    position: absolute;
+    top: 50px;
+    right: 50px;
+    font-size: x-large;
+    font-weight: 700;
+    z-index: 99;
+}
+#fjuicelbl{
+    position: absolute;
+    top: calc(50px + 1em);
+    right: 50px;
+    font-size: x-large;
+    font-weight: 700;
+    z-index: 99;
+}
+#upgs{
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    bottom: 30px;
+    left: 100cqh;
+    background-color: white;
+    border-radius: 20px;
+    padding: 20px;
+}
+#upgsli{
+    position: absolute;
+    list-style-type: none;
+    overflow-y: scroll;
+    left: 20px;
+    bottom: 20px;
+    right: 20px;
+    top: 7em;
+    padding-left: 0;
+}
+#upgsli li{
+    margin-bottom: 10px;
+    margin-left: 0;
+}
+.upg{
+    width: 100%;
+    border: 3px solid #cccccc;
+    border-radius: 5px;
+    text-align: left;
+    padding-left: 15px;
+    cursor: pointer;
+    background-color: #dddddd;
+}
+.upg:active{
+    background-color: #aaaaaa;
+    animation: clicky 0.07s ease forwards;
+}
+.upg.disabled{
+    color: #bbbbbb;
+    cursor: not-allowed;
+}
+.upg span{
+    font-weight: bold;
+}
+strong{
+    font-variant-caps: small-caps;
+}
+@keyframes fade{
+    from{
+        color: #ffff00ff;
+        transform: translate(0,0);
+    }
+    to {
+        color: #ffff0000;
+        transform: translate(40px,-40px);
+    }
+}
+.clickamt {
+    position: fixed;
+    color: yellow;
+    font-weight: 500;
+    pointer-events: none;
+    animation: fade 0.3s linear forwards;
+    font-size: x-large;
+}
