@@ -1,0 +1,247 @@
+* {
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+}
+body{
+    background-color: #ffe0bb;
+}
+#main{
+    position: fixed;
+    top: 40px;
+    left: 40px;
+    bottom: 40px;
+    right: 40px;
+    border-radius: 20px;
+    background-color: white;
+    padding: 20px;
+}
+#mainmain{
+    container-type: size;
+    position: absolute;
+    top: 6em;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    border-radius: 20px;
+    background-color: #fff1df;
+}
+#theButton{
+    position: absolute;
+    left: 50px;
+    top: 50px;
+    bottom: 50px;
+    border-radius: 100%;
+    background-color: #0088ff;
+    aspect-ratio: 1;
+    border-width: 10px;
+    border-color: #004488;
+    font-size: 50px;
+    font-weight: 1000;
+    cursor: pointer;
+}
+@keyframes clickyBig {
+    from{
+        transform: scale(1);
+        background-color: #0088ff;
+        
+    }
+    to{
+        transform: scale(0.95);
+        background-color: #0066aa;
+
+    }
+}
+@keyframes clicky {
+    from{
+        transform: translate(0px,0px);
+        
+    }
+    to{
+        transform: translateY(5px);
+
+    }
+}
+#theButton:active, #theButton.clicking{
+    animation: clickyBig 0.05s ease forwards;
+    cursor: grabbing;
+}
+#juicelbl{
+    position: absolute;
+    top: 50px;
+    right: 50px;
+    font-size: large;
+    font-weight: 700;
+    z-index: 99;
+}
+#fjuicelbl{
+    position: absolute;
+    top: calc(50px + 1em);
+    right: 50px;
+    font-size: large;
+    font-weight: 700;
+    z-index: 99;
+}
+#barrel{
+    position:absolute;
+    top:10px;
+    left:10px;
+    height: calc(100% - 20px);
+        
+}
+#boutamt{
+    position:absolute;
+    top:20px;
+    left:280px;
+    font-weight: 800;
+}
+#bopt{
+    position: absolute;
+    top: 50px;
+    bottom:10px;
+    right: 10px;
+    left: 260px;
+    border-radius: 10px;
+    background-color: #fff1df;
+    padding:5px;
+    overflow-y: scroll;
+}
+#bopt button:not(.upg){
+    background-color: #0088ff;
+    border: 4px solid #0066aa;
+    border-radius: 4px;
+    cursor:pointer;
+}
+#bopt button:active:not(.upg){
+    background-color: #0066aa;
+    border: 4px solid #004488;
+    transform: scale(0.95);
+}
+.capacity{
+    width:100%;
+    height:30px;
+    border: 1px solid black;
+    border-radius: 3px;
+}
+.capbar{
+    height: 100%;
+    width:50%;
+    background-color: #0088ff;
+}
+#wupg{
+    width:calc(100% - 10px);
+    overflow-y: scroll;
+    background-color: white;
+    border-radius: 5px;
+    padding:5px;
+}
+#wupgli{
+    list-style-type: none;
+    padding-left: 0;
+}
+
+#upgs{
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    bottom: 30px;
+    left: 100cqh;
+    background-color: white;
+    border-radius: 20px 0 20px 20px;
+    padding: 20px;
+}
+#upgsli{
+    position: absolute;
+    list-style-type: none;
+    overflow-y: scroll;
+    left: 20px;
+    bottom: 20px;
+    right: 20px;
+    top: 7em;
+    padding-left: 0;
+}
+#upgsli li{
+    margin-bottom: 10px;
+    margin-left: 0;
+}
+.upg{
+    width: 100%;
+    border: 3px solid #cccccc;
+    border-radius: 5px;
+    text-align: left;
+    padding-left: 15px;
+    cursor: pointer;
+    background-color: #dddddd;
+}
+.upg:active{
+    background-color: #aaaaaa;
+    animation: clicky 0.07s ease forwards;
+}
+.upg.disabled{
+    color: #bbbbbb;
+    cursor: not-allowed;
+}
+.upg span{
+    font-weight: bold;
+}
+strong{
+    font-variant-caps: small-caps;
+}
+@keyframes fade{
+    from{
+        color: #ffff00ff;
+        transform: translate(0,0);
+    }
+    to {
+        color: #ffff0000;
+        transform: translate(40px,-40px);
+    }
+}
+.clickamt {
+    position: fixed;
+    color: yellow;
+    font-weight: 500;
+    pointer-events: none;
+    animation: fade 1s linear forwards;
+    font-size: x-large;
+}
+#wineyard{
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    bottom: 30px;
+    left: 100cqh;
+    background-color: white;
+    border-radius: 20px 0 20px 20px;
+    padding: 20px;
+    display:none;
+}
+#winesection{
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    right: 20px;
+    width: calc(100% - 40px);
+    height: calc(100% - 20px - 8em);
+    top: 8em;
+}
+#chooser{
+    position: absolute;
+    right: 30px;
+    top: 10px;
+    height: 20px;
+    padding: 0;
+}
+.tabpick{
+    display: inline-block;
+    width:100px;
+    height: 20px;
+    text-align: center;
+    border-radius: 5px 5px 0 0;
+    padding-top: calc(10px-0.5em);;
+    overflow: hide;
+    margin:0;
+    background-color: #eeeeee;
+    cursor: pointer;
+}
+.tabpick.selected{
+    background-color: white;
+}
