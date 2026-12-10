@@ -18,41 +18,47 @@ const WIDTH = window.innerWidth
 const HEIGHT = window.innerHeight
 
 import * as THREE from "three/webgpu"
-import {addVec3, BarB3, Engine, Obj3} from "https://cdn.jsdelivr.net/gh/EhogGawlic/3d-physics-lib@7f59e81078292172990ef1f3e743be669eb91a0d/main.js"
+import {
+    addVec3,
+    BarB3,
+    Engine,
+    Obj3,
+} from "https://cdn.jsdelivr.net/gh/EhogGawlic/3d-physics-lib@7f59e81078292172990ef1f3e743be669eb91a0d/main.js"
 //import {addVec3, Engine} from "./fizks/main.js"
 import { pack, unpack, download } from "./fsave.js"
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { TransformControls } from 'three/addons/controls/TransformControls.js'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { GroundedSkybox } from 'three/addons/objects/GroundedSkybox.js';
-import { pass, uniform } from 'three/tsl'
-import { outline } from 'three/addons/tsl/display/OutlineNode.js'
+import { OrbitControls } from "three/addons/controls/OrbitControls.js"
+import { TransformControls } from "three/addons/controls/TransformControls.js"
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js"
+import { GroundedSkybox } from "three/addons/objects/GroundedSkybox.js"
+import { pass, uniform } from "three/tsl"
+import { outline } from "three/addons/tsl/display/OutlineNode.js"
 const loader = new GLTFLoader()
 const raycaster = new THREE.Raycaster()
 const mouse = new THREE.Vector2()
 
-selectedObject = { type: 'box', ind: 0, fxd: false }
+selectedObject = { type: "box", ind: 0, fxd: false }
 let welding = false
-let sobj0,sobjn=0
+let sobj0,
+    sobjn = 0
 let adding = "none"
 let qual = 16
 const BOX = { x0: -200, y0: -200, x1: 200, y1: 200, z0: -200, z1: 200 }
 engine = new Engine({
-    mode: 'plain',
+    mode: "plain",
     dimensions: 3,
-    walltype: 'square',
+    walltype: "square",
     walls: [BOX.x0, BOX.y0, BOX.x1, BOX.y1, BOX.z0, BOX.z1],
     gravity: -0.098,
-    substeps: 8
+    substeps: 8,
 })
 const atts = []
 const pointJoints = []
 let nextAttId = 1
 
-const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: true  })
+const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: true })
 renderer.domElement.tabIndex = 0
-renderer.domElement.style.outline = 'none'
+renderer.domElement.style.outline = "none"
 renderer.shadowMap.enabled = true
 renderer.toneMapping = THREE.ACESFilmicToneMapping
 renderer.toneMappingExposure = 1.0
@@ -83,7 +89,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping
 renderer.toneMappingExposure = 0.5
 scene.fog = new THREE.FogExp2(0xe7e8e8, 0.001)
 const rgbeLoader = new RGBELoader()
-rgbeLoader.load('./environment.hdr', (tex) => {
+rgbeLoader.load("./environment.hdr", (tex) => {
     tex.mapping = THREE.EquirectangularReflectionMapping
     scene.environment = tex
     const camH = 60
@@ -105,12 +111,12 @@ cubes = []
 let VCMs = []
 cubeParts = []
 balls = []
-const controls = new OrbitControls( camera, renderer.domElement )
-camera.position.set( 0, 20, 100 )
+const controls = new OrbitControls(camera, renderer.domElement)
+camera.position.set(0, 20, 100)
 controls.mouseButtons = {
     LEFT: THREE.MOUSE.NONE,
     MIDDLE: THREE.MOUSE.ROTATE,
-    RIGHT: THREE.MOUSE.NONE
+    RIGHT: THREE.MOUSE.NONE,
 }
 controls.update()
 let am
@@ -124,7 +130,7 @@ let fanAirVisual = null
 let fanAirVisualData = null
 let storedAttMdl
 loader.load(
-    'Adder.glb',
+    "Adder.glb",
     function (gltf) {
         am = gltf.scene
         am.traverse(function (child) {
@@ -140,19 +146,19 @@ loader.load(
         am.userData.initialTransform = {
             position: am.position.clone(),
             quaternion: am.quaternion.clone(),
-            scale: am.scale.clone()
+            scale: am.scale.clone(),
         }
         scene.add(am)
     },
     function (xhr) {
-        console.log((xhr.loaded / xhr.total * 100) + '% loaded')
+        console.log((xhr.loaded / xhr.total) * 100 + "% loaded")
     },
     function (error) {
-        console.error('An error happened', error)
-    }
+        console.error("An error happened", error)
+    },
 )
 loader.load(
-    'fan.glb',
+    "fan.glb",
     function (gltf) {
         storedFanMdl = gltf.scene
         storedFanMdl.traverse(function (child) {
@@ -168,18 +174,18 @@ loader.load(
         storedFanMdl.userData.initialTransform = {
             position: storedFanMdl.position.clone(),
             quaternion: storedFanMdl.quaternion.clone(),
-            scale: storedFanMdl.scale.clone()
+            scale: storedFanMdl.scale.clone(),
         }
     },
     function (xhr) {
-        console.log((xhr.loaded / xhr.total * 100) + '% loaded')
+        console.log((xhr.loaded / xhr.total) * 100 + "% loaded")
     },
     function (error) {
-        console.error('An error happened', error)
-    }
+        console.error("An error happened", error)
+    },
 )
 loader.load(
-    'tcan.glb',
+    "tcan.glb",
     function (gltf) {
         storedTcanMdl = gltf.scene
         storedTcanMdl.traverse(function (child) {
@@ -195,18 +201,18 @@ loader.load(
         storedTcanMdl.userData.initialTransform = {
             position: storedTcanMdl.position.clone(),
             quaternion: storedTcanMdl.quaternion.clone(),
-            scale: storedTcanMdl.scale.clone()
+            scale: storedTcanMdl.scale.clone(),
         }
     },
     function (xhr) {
-        console.log((xhr.loaded / xhr.total * 100) + '% loaded')
+        console.log((xhr.loaded / xhr.total) * 100 + "% loaded")
     },
     function (error) {
-        console.error('An error happened', error)
-    }
+        console.error("An error happened", error)
+    },
 )
 loader.load(
-    'cursor.glb',
+    "cursor.glb",
     function (gltf) {
         storedCurMdl = gltf.scene
         storedCurMdl.traverse(function (child) {
@@ -222,18 +228,18 @@ loader.load(
         storedCurMdl.userData.initialTransform = {
             position: storedCurMdl.position.clone(),
             quaternion: storedCurMdl.quaternion.clone(),
-            scale: storedCurMdl.scale.clone()
+            scale: storedCurMdl.scale.clone(),
         }
     },
     function (xhr) {
-        console.log((xhr.loaded / xhr.total * 100) + '% loaded')
+        console.log((xhr.loaded / xhr.total) * 100 + "% loaded")
     },
     function (error) {
-        console.error('An error happened', error)
-    }
+        console.error("An error happened", error)
+    },
 )
 loader.load(
-    'att.glb',
+    "att.glb",
     function (gltf) {
         storedAttMdl = gltf.scene
         storedAttMdl.traverse(function (child) {
@@ -253,221 +259,267 @@ loader.load(
         storedAttMdl.userData.initialTransform = {
             position: storedAttMdl.position.clone(),
             quaternion: storedAttMdl.quaternion.clone(),
-            scale: storedAttMdl.scale.clone()
+            scale: storedAttMdl.scale.clone(),
         }
     },
     function (xhr) {
-        console.log((xhr.loaded / xhr.total * 100) + '% loaded')
+        console.log((xhr.loaded / xhr.total) * 100 + "% loaded")
     },
     function (error) {
-        console.error('An error happened', error)
-    }
+        console.error("An error happened", error)
+    },
 )
 //{
 
-    function bodyQuat(body) {
-        return new THREE.Quaternion(body.q.x, body.q.y, body.q.z, body.q.w).normalize()
-    }
-    function bodyCenter(body) {
-        return body.center ?? body.com()
-    }
-    function attWorldPos(att, target = new THREE.Vector3()) {
-        const center = bodyCenter(att.body)
-        return target.copy(att.local)
-            .applyQuaternion(bodyQuat(att.body))
-            .add(new THREE.Vector3(center.x, center.y, center.z))
-    }
-    function setJointStatus(message) {
-        const status = document.getElementById('jointstatus')
-        if (status) status.textContent = message
-    }
-    function refreshAttPickers() {
-        for (const picker of [document.getElementById('atttarget1'), document.getElementById('atttarget2')]) {
-            const selectedId = picker.dataset.pickInd
-            const att = atts.find(item => String(item.id) === selectedId)
-            if (att) {
-                picker.textContent = `Att ${att.id}`
-            } else {
-                picker.dataset.pickInd = ''
-                picker.dataset.pickType = 'att'
-                picker.textContent = 'Click to select'
-            }
+function bodyQuat(body) {
+    return new THREE.Quaternion(
+        body.q.x,
+        body.q.y,
+        body.q.z,
+        body.q.w,
+    ).normalize()
+}
+function bodyCenter(body) {
+    return body.center ?? body.com()
+}
+function attWorldPos(att, target = new THREE.Vector3()) {
+    const center = bodyCenter(att.body)
+    return target
+        .copy(att.local)
+        .applyQuaternion(bodyQuat(att.body))
+        .add(new THREE.Vector3(center.x, center.y, center.z))
+}
+function setJointStatus(message) {
+    const status = document.getElementById("jointstatus")
+    if (status) status.textContent = message
+}
+function refreshAttPickers() {
+    for (const picker of [
+        document.getElementById("atttarget1"),
+        document.getElementById("atttarget2"),
+    ]) {
+        const selectedId = picker.dataset.pickInd
+        const att = atts.find((item) => String(item.id) === selectedId)
+        if (att) {
+            picker.textContent = `Att ${att.id}`
+        } else {
+            picker.dataset.pickInd = ""
+            picker.dataset.pickType = "att"
+            picker.textContent = "Click to select"
         }
     }
-    function addAtt(body, worldPosition) {
-        const center = bodyCenter(body)
-        const local = worldPosition.clone()
-            .sub(new THREE.Vector3(center.x, center.y, center.z))
-            .applyQuaternion(bodyQuat(body).invert())
-        const marker = storedAttMdl.clone()
-        marker.renderOrder = 10
-        marker.position.copy(worldPosition)
-        scene.add(marker)
-        const att = { id: nextAttId++, body, local, marker }
-        atts.push(att)
-        return att
+}
+function addAtt(body, worldPosition) {
+    const center = bodyCenter(body)
+    const local = worldPosition
+        .clone()
+        .sub(new THREE.Vector3(center.x, center.y, center.z))
+        .applyQuaternion(bodyQuat(body).invert())
+    const marker = storedAttMdl.clone()
+    marker.renderOrder = 10
+    marker.position.copy(worldPosition)
+    scene.add(marker)
+    const att = { id: nextAttId++, body, local, marker }
+    atts.push(att)
+    return att
+}
+function attFromMarkerHit(hit) {
+    if (!hit) return null
+    return (
+        atts.find(
+            (item) =>
+                item.marker === hit.object ||
+                item.marker.getObjectById(hit.object.id) === hit.object,
+        ) ?? null
+    )
+}
+function removeAtts(removedAtts) {
+    if (!removedAtts.size) return
+    for (const att of removedAtts) {
+        if (transformControls?.object === att.marker) transformControls.detach()
+        scene.remove(att.marker)
     }
-    function attFromMarkerHit(hit) {
-        if (!hit) return null
-        return atts.find(item => item.marker === hit.object || item.marker.getObjectById(hit.object.id) === hit.object) ?? null
+    for (let index = atts.length - 1; index >= 0; index--) {
+        if (removedAtts.has(atts[index])) atts.splice(index, 1)
     }
-    function removeAtts(removedAtts) {
-        if (!removedAtts.size) return
-        for (const att of removedAtts) {
-            if (transformControls?.object === att.marker) transformControls.detach()
-            scene.remove(att.marker)
-        }
-        for (let index = atts.length - 1; index >= 0; index--) {
-            if (removedAtts.has(atts[index])) atts.splice(index, 1)
-        }
-        for (let index = pointJoints.length - 1; index >= 0; index--) {
-            const joint = pointJoints[index]
-            if (!joint.atts.some(att => removedAtts.has(att))) continue
-            const engineIndex = engine.bars.indexOf(joint.constraint)
-            if (engineIndex >= 0) engine.bars.splice(engineIndex, 1)
-            pointJoints.splice(index, 1)
-        }
-        refreshAttPickers()
+    for (let index = pointJoints.length - 1; index >= 0; index--) {
+        const joint = pointJoints[index]
+        if (!joint.atts.some((att) => removedAtts.has(att))) continue
+        const engineIndex = engine.bars.indexOf(joint.constraint)
+        if (engineIndex >= 0) engine.bars.splice(engineIndex, 1)
+        pointJoints.splice(index, 1)
     }
-    function removeAttsForBodies(bodies) {
-        const removedBodies = new Set(bodies)
-        removeAtts(new Set(atts.filter(att => removedBodies.has(att.body))))
+    refreshAttPickers()
+}
+function removeAttsForBodies(bodies) {
+    const removedBodies = new Set(bodies)
+    removeAtts(new Set(atts.filter((att) => removedBodies.has(att.body))))
+}
+function clearJointsAndAtts() {
+    for (const att of atts) {
+        if (transformControls?.object === att.marker) transformControls.detach()
+        scene.remove(att.marker)
     }
-    function clearJointsAndAtts() {
-        for (const att of atts) {
-            if (transformControls?.object === att.marker) transformControls.detach()
-            scene.remove(att.marker)
-        }
-        atts.length = 0
-        pointJoints.length = 0
-        engine.bars.length = 0
-        refreshAttPickers()
-    }
-    function updateAttMarkers() {
-        for (const att of atts) att.marker.position.copy(attWorldPos(att))
-    }
-    function updateAttJointPoints(att) {
-        for (const joint of pointJoints) {
-            if (!joint.atts.includes(att)) continue
-            joint.constraint.updatePoints(
-                attWorldPos(joint.atts[0]),
-                attWorldPos(joint.atts[1])
-            )
-        }
-    }
-    function attachAttControls(att) {
-        selectedObject = { type: 'att', ind: atts.indexOf(att), fxd: true }
-        if (transformControls.mode !== 'translate') {
-            transformControls.setMode('translate')
-            tbtns.forEach(button => button.classList.remove('active'))
-            document.getElementById('modetrans').classList.add('active')
-        }
-        transformControls.attach(att.marker)
-    }
-    class PointJoint3 {
-        constructor(body1, body2, point1, point2) {
-            this.body1 = body1
-            this.body2 = body2
-            this.pivot1 = new Obj3({ ...point1, rad: 0, fixed: body1.f, mass: body1.pts[0]?.m ?? 1 })
-            this.pivot2 = new Obj3({ ...point2, rad: 0, fixed: body2.f, mass: body2.pts[0]?.m ?? 1 })
-            this.bars = []
-            for (const point of body1.pts) {
-                const length = Math.hypot(point.p.x - this.pivot1.p.x, point.p.y - this.pivot1.p.y, point.p.z - this.pivot1.p.z)
-                this.bars.push(new BarB3(point, this.pivot1, length))
-            }
-            for (const point of body2.pts) {
-                const length = Math.hypot(point.p.x - this.pivot2.p.x, point.p.y - this.pivot2.p.y, point.p.z - this.pivot2.p.z)
-                this.bars.push(new BarB3(point, this.pivot2, length))
-            }
-            this.bars.push(new BarB3(this.pivot1, this.pivot2, 0))
-        }
-
-        updatePoints(point1, point2) {
-            const updatePivot = (pivot, body, point, barOffset) => {
-                pivot.p.x = point.x; pivot.p.y = point.y; pivot.p.z = point.z
-                pivot.pp.x = point.x; pivot.pp.y = point.y; pivot.pp.z = point.z
-                for (let index = 0; index < body.pts.length; index++) {
-                    const bodyPoint = body.pts[index].p
-                    this.bars[barOffset + index].len = Math.hypot(
-                        bodyPoint.x - point.x,
-                        bodyPoint.y - point.y,
-                        bodyPoint.z - point.z
-                    )
-                }
-            }
-            updatePivot(this.pivot1, this.body1, point1, 0)
-            updatePivot(this.pivot2, this.body2, point2, this.body1.pts.length)
-            this.bars[this.bars.length - 1].len = 0
-        }
-
-        solve() {
-            this.pivot1.f = this.body1.f
-            this.pivot2.f = this.body2.f
-            for (const bar of this.bars) bar.solve()
-        }
-    }
-    document.getElementById('addatt').addEventListener('click', () => {
-        const parentPicker = document.getElementById('attparent')
-        const parentType = parentPicker.dataset.pickType
-        const parentIndex = Number(parentPicker.dataset.objInd)
-        if (parentType !== 'box' || !cubeParts[parentIndex]) {
-            setJointStatus('Choose a parent first')
-            return
-        }
-        const body = cubeParts[parentIndex].body
-        const center = bodyCenter(body)
-        const att = addAtt(body, new THREE.Vector3(center.x, center.y, center.z))
-        attachAttControls(att)
-        setJointStatus(`Att ${att.id} added.`)
-    })
-    document.getElementById('addjnt').addEventListener('click', () => {
-        const att1 = atts.find(att => String(att.id) === document.getElementById('atttarget1').dataset.pickInd)
-        const att2 = atts.find(att => String(att.id) === document.getElementById('atttarget2').dataset.pickInd)
-        if (!att1 || !att2) {
-            return
-        }
-        if (att1.body === att2.body) {
-            return
-        }
-        const point1 = attWorldPos(att1)
-        const point2 = attWorldPos(att2)
-        const constraint = new PointJoint3(
-            att1.body,
-            att2.body,
-            { x: point1.x, y: point1.y, z: point1.z },
-            { x: point2.x, y: point2.y, z: point2.z }
+    atts.length = 0
+    pointJoints.length = 0
+    engine.bars.length = 0
+    refreshAttPickers()
+}
+function updateAttMarkers() {
+    for (const att of atts) att.marker.position.copy(attWorldPos(att))
+}
+function updateAttJointPoints(att) {
+    for (const joint of pointJoints) {
+        if (!joint.atts.includes(att)) continue
+        joint.constraint.updatePoints(
+            attWorldPos(joint.atts[0]),
+            attWorldPos(joint.atts[1]),
         )
-        engine.bars.push(constraint)
-        pointJoints.push({ constraint, atts: [att1, att2] })
-    })
-//}
+    }
+}
+function attachAttControls(att) {
+    selectedObject = { type: "att", ind: atts.indexOf(att), fxd: true }
+    if (transformControls.mode !== "translate") {
+        transformControls.setMode("translate")
+        tbtns.forEach((button) => button.classList.remove("active"))
+        document.getElementById("modetrans").classList.add("active")
+    }
+    transformControls.attach(att.marker)
+}
+class PointJoint3 {
+    constructor(body1, body2, point1, point2) {
+        this.body1 = body1
+        this.body2 = body2
+        this.pivot1 = new Obj3({
+            ...point1,
+            rad: 0,
+            fixed: body1.f,
+            mass: body1.pts[0]?.m ?? 1,
+        })
+        this.pivot2 = new Obj3({
+            ...point2,
+            rad: 0,
+            fixed: body2.f,
+            mass: body2.pts[0]?.m ?? 1,
+        })
+        this.bars = []
+        for (const point of body1.pts) {
+            const length = Math.hypot(
+                point.p.x - this.pivot1.p.x,
+                point.p.y - this.pivot1.p.y,
+                point.p.z - this.pivot1.p.z,
+            )
+            this.bars.push(new BarB3(point, this.pivot1, length))
+        }
+        for (const point of body2.pts) {
+            const length = Math.hypot(
+                point.p.x - this.pivot2.p.x,
+                point.p.y - this.pivot2.p.y,
+                point.p.z - this.pivot2.p.z,
+            )
+            this.bars.push(new BarB3(point, this.pivot2, length))
+        }
+        this.bars.push(new BarB3(this.pivot1, this.pivot2, 0))
+    }
 
+    updatePoints(point1, point2) {
+        const updatePivot = (pivot, body, point, barOffset) => {
+            pivot.p.x = point.x
+            pivot.p.y = point.y
+            pivot.p.z = point.z
+            pivot.pp.x = point.x
+            pivot.pp.y = point.y
+            pivot.pp.z = point.z
+            for (let index = 0; index < body.pts.length; index++) {
+                const bodyPoint = body.pts[index].p
+                this.bars[barOffset + index].len = Math.hypot(
+                    bodyPoint.x - point.x,
+                    bodyPoint.y - point.y,
+                    bodyPoint.z - point.z,
+                )
+            }
+        }
+        updatePivot(this.pivot1, this.body1, point1, 0)
+        updatePivot(this.pivot2, this.body2, point2, this.body1.pts.length)
+        this.bars[this.bars.length - 1].len = 0
+    }
+
+    solve() {
+        this.pivot1.f = this.body1.f
+        this.pivot2.f = this.body2.f
+        for (const bar of this.bars) bar.solve()
+    }
+}
+document.getElementById("addatt").addEventListener("click", () => {
+    const parentPicker = document.getElementById("attparent")
+    const parentType = parentPicker.dataset.pickType
+    const parentIndex = Number(parentPicker.dataset.objInd)
+    if (parentType !== "box" || !cubeParts[parentIndex]) {
+        setJointStatus("Choose a parent first")
+        return
+    }
+    const body = cubeParts[parentIndex].body
+    const center = bodyCenter(body)
+    const att = addAtt(body, new THREE.Vector3(center.x, center.y, center.z))
+    attachAttControls(att)
+    setJointStatus(`Att ${att.id} added.`)
+})
+document.getElementById("addjnt").addEventListener("click", () => {
+    const att1 = atts.find(
+        (att) =>
+            String(att.id) ===
+            document.getElementById("atttarget1").dataset.pickInd,
+    )
+    const att2 = atts.find(
+        (att) =>
+            String(att.id) ===
+            document.getElementById("atttarget2").dataset.pickInd,
+    )
+    if (!att1 || !att2) {
+        return
+    }
+    if (att1.body === att2.body) {
+        return
+    }
+    const point1 = attWorldPos(att1)
+    const point2 = attWorldPos(att2)
+    const constraint = new PointJoint3(
+        att1.body,
+        att2.body,
+        { x: point1.x, y: point1.y, z: point1.z },
+        { x: point2.x, y: point2.y, z: point2.z },
+    )
+    engine.bars.push(constraint)
+    pointJoints.push({ constraint, atts: [att1, att2] })
+})
+//}
 
 const selectedForOutline = []
 const outlinePass = outline(scene, camera, {
     selectedObjects: selectedForOutline,
     edgeThickness: uniform(1.0),
-    edgeGlow: uniform(0.0)
+    edgeGlow: uniform(0.0),
 })
 const { visibleEdge, hiddenEdge } = outlinePass
 
 const edgeStrength = uniform(4.0)
-const visibleEdgeColor = uniform(new THREE.Color('#4772b3'))
-const hiddenEdgeColor = uniform(new THREE.Color('#4772b3'))
+const visibleEdgeColor = uniform(new THREE.Color("#4772b3"))
+const hiddenEdgeColor = uniform(new THREE.Color("#4772b3"))
 
-const outlineColor = visibleEdge.mul(visibleEdgeColor)
+const outlineColor = visibleEdge
+    .mul(visibleEdgeColor)
     .add(hiddenEdge.mul(hiddenEdgeColor))
     .mul(edgeStrength)
 
 const scenePass = pass(scene, camera)
 const renderPipeline = new THREE.RenderPipeline(renderer)
 renderPipeline.outputNode = outlineColor.add(scenePass)
-function initCb(options){
+function initCb(options) {
     const geo = new THREE.BoxGeometry(options.w, options.h, options.d)
     geo.attributes.position.setUsage(THREE.DynamicDrawUsage)
     const material = new THREE.MeshStandardMaterial({
         color: options.color ?? 0x0095dd,
-        roughness: 0.72
+        roughness: 0.72,
     })
     const cube = new THREE.Mesh(geo, material)
     cube.castShadow = true
@@ -477,7 +529,7 @@ function initCb(options){
     const poss = geo.attributes.position
     const VCM = new Int32Array(poss.count)
     engine.addBox(options)
-    const rb = engine.rigidbodies[engine.rigidbodies.length-1]
+    const rb = engine.rigidbodies[engine.rigidbodies.length - 1]
     cubeParts.push(rb.parts[0])
     for (let i = 0; i < poss.count; i++) {
         const ogX = poss.getX(i)
@@ -486,24 +538,30 @@ function initCb(options){
         const isGx = ogX > 0 ? 1 : 0
         const isGy = ogY > 0 ? 1 : 0
         const isGz = ogZ > 0 ? 1 : 0
-        
+
         let physInd = 0
         if (isGz === 0) {
-            physInd = isGy === 0 ? (isGx === 0 ? 0 : 1) : (isGx === 1 ? 2 : 3)
+            physInd = isGy === 0 ? (isGx === 0 ? 0 : 1) : isGx === 1 ? 2 : 3
         } else {
-            physInd = isGy === 0 ? (isGx === 0 ? 4 : 5) : (isGx === 1 ? 6 : 7)
+            physInd = isGy === 0 ? (isGx === 0 ? 4 : 5) : isGx === 1 ? 6 : 7
         }
         VCM[i] = physInd
     }
     VCMs.push(VCM)
 }
-function partCenter(part){
-    let x = 0, y = 0, z = 0
-    for (const q of part.pts) { x += q.p.x; y += q.p.y; z += q.p.z }
+function partCenter(part) {
+    let x = 0,
+        y = 0,
+        z = 0
+    for (const q of part.pts) {
+        x += q.p.x
+        y += q.p.y
+        z += q.p.z
+    }
     const n = part.pts.length
     return { x: x / n, y: y / n, z: z / n }
 }
-function boxToCube(ind){
+function boxToCube(ind) {
     const cb = cubes[ind]
     const part = cubeParts[ind]
     const poss = cb.geometry.attributes.position
@@ -516,7 +574,12 @@ function boxToCube(ind){
     for (let i = 0; i < poss.count; i++) {
         const physInd = VCMs[ind][i]
         const livePhysPt = part.pts[physInd].p
-        localVertex.set(livePhysPt.x - centerX, livePhysPt.y - centerY, livePhysPt.z - centerZ)
+        localVertex
+            .set(
+                livePhysPt.x - centerX,
+                livePhysPt.y - centerY,
+                livePhysPt.z - centerZ,
+            )
             .applyQuaternion(inverseRotation)
             .divide(cb.scale)
         poss.setXYZ(i, localVertex.x, localVertex.y, localVertex.z)
@@ -526,26 +589,44 @@ function boxToCube(ind){
     poss.needsUpdate = true
     cb.geometry.computeVertexNormals()
 }
-function boxToCubeALL(){
-    for (let i = 0; i < cubes.length; i++){
+function boxToCubeALL() {
+    for (let i = 0; i < cubes.length; i++) {
         boxToCube(i)
     }
 }
-function addBoxRnd(fixed=false, options={color: '#ff95dd'}){
-    initCb({ x: Math.random()*5, y: Math.random()*5, z: Math.random()*5, w: 30, h: 20, d: 30, mass: 60, fixed, ...options })
+function addBoxRnd(fixed = false, options = { color: "#ff95dd" }) {
+    initCb({
+        x: Math.random() * 5,
+        y: Math.random() * 5,
+        z: Math.random() * 5,
+        w: 30,
+        h: 20,
+        d: 30,
+        mass: 60,
+        fixed,
+        ...options,
+    })
 }
 
-function addBall(fixed=false,rad=8, color="#18a8d1"){
+function addBall(fixed = false, rad = 8, color = "#18a8d1") {
     const radius = rad
     const x = am.position.x
     const z = am.position.z
-    const y = am.position.y-25
-    
-    engine.addObj({ x, y, z, rad: radius, mass: radius**2*Math.PI, bounce: 0.1, fixed })
+    const y = am.position.y - 25
+
+    engine.addObj({
+        x,
+        y,
+        z,
+        rad: radius,
+        mass: radius ** 2 * Math.PI,
+        bounce: 0.1,
+        fixed,
+    })
     const nclr = new THREE.Color(color)
     const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(radius, qual*1.25, qual*0.875),
-        new THREE.MeshStandardMaterial({ color: nclr, roughness: 0.55 })
+        new THREE.SphereGeometry(radius, qual * 1.25, qual * 0.875),
+        new THREE.MeshStandardMaterial({ color: nclr, roughness: 0.55 }),
     )
     mesh.castShadow = true
     mesh.receiveShadow = true
@@ -553,9 +634,9 @@ function addBall(fixed=false,rad=8, color="#18a8d1"){
     engine.objs[engine.objs.length - 1].c = [
         Math.round(nclr.r * 255),
         Math.round(nclr.g * 255),
-        Math.round(nclr.b * 255)
+        Math.round(nclr.b * 255),
     ]
-    
+
     balls.push({ body: engine.objs[engine.objs.length - 1], mesh })
 }
 function addCloth(options = {}) {
@@ -564,15 +645,17 @@ function addCloth(options = {}) {
     const height = options.height ?? 1
 
     if (height !== 1) {
-        throw new Error('Cloth rendering currently supports height: 1')
+        throw new Error("Cloth rendering currently supports height: 1")
     }
 
     const body = engine.addCloth({ ...options, width, height, depth })
     const positions = new Float32Array(body.points.length * 3)
     const geo = new THREE.BufferGeometry()
     geo.setAttribute(
-        'position',
-        new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage)
+        "position",
+        new THREE.BufferAttribute(positions, 3).setUsage(
+            THREE.DynamicDrawUsage,
+        ),
     )
 
     const indices = []
@@ -590,10 +673,10 @@ function addCloth(options = {}) {
     const mesh = new THREE.Mesh(
         geo,
         new THREE.MeshStandardMaterial({
-            color: options.color ?? '#42a5b5',
+            color: options.color ?? "#42a5b5",
             roughness: 0.55,
-            side: THREE.DoubleSide
-        })
+            side: THREE.DoubleSide,
+        }),
     )
     mesh.castShadow = true
     mesh.receiveShadow = true
@@ -615,25 +698,37 @@ function updClothGeo(item) {
     item.mesh.geometry.computeVertexNormals()
     item.mesh.geometry.computeBoundingSphere()
 }
-function fanAirLength(fan){
+function fanAirLength(fan) {
     const position = fan.pos
     const direction = fan.dir
     const walls = engine.walls
     const distances = [
-        direction.x > 1e-8 ? (walls[2] - position.x) / direction.x : direction.x < -1e-8 ? (walls[0] - position.x) / direction.x : Infinity,
-        direction.y > 1e-8 ? (walls[3] - position.y) / direction.y : direction.y < -1e-8 ? (walls[1] - position.y) / direction.y : Infinity,
-        direction.z > 1e-8 ? (walls[5] - position.z) / direction.z : direction.z < -1e-8 ? (walls[4] - position.z) / direction.z : Infinity
-    ].filter(distance => Number.isFinite(distance) && distance > 0)
+        direction.x > 1e-8
+            ? (walls[2] - position.x) / direction.x
+            : direction.x < -1e-8
+              ? (walls[0] - position.x) / direction.x
+              : Infinity,
+        direction.y > 1e-8
+            ? (walls[3] - position.y) / direction.y
+            : direction.y < -1e-8
+              ? (walls[1] - position.y) / direction.y
+              : Infinity,
+        direction.z > 1e-8
+            ? (walls[5] - position.z) / direction.z
+            : direction.z < -1e-8
+              ? (walls[4] - position.z) / direction.z
+              : Infinity,
+    ].filter((distance) => Number.isFinite(distance) && distance > 0)
     const fallbackLength = Math.max(
         walls[2] - walls[0],
         walls[3] - walls[1],
-        walls[5] - walls[4]
+        walls[5] - walls[4],
     )
     const distance = distances.length ? Math.min(...distances) : fallbackLength
     return Math.max(5, Math.ceil(distance / 5) * 5)
 }
-function updateFanAirVisual(){
-    if (selectedObject.type !== 'fan') {
+function updateFanAirVisual() {
+    if (selectedObject.type !== "fan") {
         if (fanAirVisual) fanAirVisual.visible = false
         return
     }
@@ -645,7 +740,8 @@ function updateFanAirVisual(){
     }
 
     const length = fanAirLength(fan)
-    const geometryChanged = !fanAirVisualData ||
+    const geometryChanged =
+        !fanAirVisualData ||
         fanAirVisualData.fan !== fan ||
         fanAirVisualData.length !== length ||
         fanAirVisualData.radius !== fan.r ||
@@ -657,7 +753,7 @@ function updateFanAirVisual(){
             transparent: true,
             opacity: 0.14,
             side: THREE.DoubleSide,
-            depthWrite: false
+            depthWrite: false,
         })
         fanAirVisual = new THREE.Mesh(new THREE.BufferGeometry(), material)
         fanAirVisual.renderOrder = 2
@@ -667,24 +763,44 @@ function updateFanAirVisual(){
     if (geometryChanged) {
         if (fanAirVisual.geometry) fanAirVisual.geometry.dispose()
         const farRadius = Math.max(0.01, fan.r + length * Math.tan(fan.focus))
-        fanAirVisual.geometry = new THREE.CylinderGeometry(farRadius, fan.r, length, 32, 12, true)
+        fanAirVisual.geometry = new THREE.CylinderGeometry(
+            farRadius,
+            fan.r,
+            length,
+            32,
+            12,
+            true,
+        )
         fanAirVisualData = { fan, length, radius: fan.r, taper: fan.focus }
     }
 
-    const direction = new THREE.Vector3(fan.dir.x, fan.dir.y, fan.dir.z).normalize()
-    fanAirVisual.position.set(fan.pos.x, fan.pos.y, fan.pos.z)
+    const direction = new THREE.Vector3(
+        fan.dir.x,
+        fan.dir.y,
+        fan.dir.z,
+    ).normalize()
+    fanAirVisual.position
+        .set(fan.pos.x, fan.pos.y, fan.pos.z)
         .addScaledVector(direction, length / 2)
-    fanAirVisual.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction)
+    fanAirVisual.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        direction,
+    )
     fanAirVisual.visible = true
 }
-function fanPlacementPoint(e, surfaceOffset = 0){
+function fanPlacementPoint(e, surfaceOffset = 0) {
     const bounds = renderer.domElement.getBoundingClientRect()
     mouse.x = ((e.clientX - bounds.left) / bounds.width) * 2 - 1
     mouse.y = -((e.clientY - bounds.top) / bounds.height) * 2 + 1
     raycaster.setFromCamera(mouse, camera)
 
-    const surfaces = [...cubes, ...balls.map(ball => ball.mesh), ...fanVisuals, ...tcanVisuals.map(item => item.mesh)]
-    surfaces.push(...cloths.map(item => item.mesh))
+    const surfaces = [
+        ...cubes,
+        ...balls.map((ball) => ball.mesh),
+        ...fanVisuals,
+        ...tcanVisuals.map((item) => item.mesh),
+    ]
+    surfaces.push(...cloths.map((item) => item.mesh))
     if (gcube) surfaces.push(gcube)
     if (am) surfaces.push(am)
     scene.updateMatrixWorld(true)
@@ -692,97 +808,125 @@ function fanPlacementPoint(e, surfaceOffset = 0){
     if (hit) {
         const point = hit.point.clone()
         if (surfaceOffset > 0 && hit.face) {
-            const normalMatrix = new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)
-            const normal = hit.face.normal.clone().applyMatrix3(normalMatrix).normalize()
+            const normalMatrix = new THREE.Matrix3().getNormalMatrix(
+                hit.object.matrixWorld,
+            )
+            const normal = hit.face.normal
+                .clone()
+                .applyMatrix3(normalMatrix)
+                .normalize()
             point.addScaledVector(normal, surfaceOffset)
         }
         return point
     }
 
     const normal = camera.getWorldDirection(new THREE.Vector3())
-    const placementPlane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, controls.target)
+    const placementPlane = new THREE.Plane().setFromNormalAndCoplanarPoint(
+        normal,
+        controls.target,
+    )
     return raycaster.ray.intersectPlane(placementPlane, new THREE.Vector3())
 }
-function setFanPlacementStatus(message){
-    const status = document.getElementById('fanstatus')
+function setFanPlacementStatus(message) {
+    const status = document.getElementById("fanstatus")
     if (status) status.textContent = message
 }
-function cancelFanPlacement(){
+function cancelFanPlacement() {
     if (!fanPlacement) return
     for (const cursor of fanPlacement.cursors) scene.remove(cursor)
     fanPlacement = null
-    adding = 'none'
+    adding = "none"
     controls.enabled = true
     transformControls.visible = true
-    setFanPlacementStatus('')
+    setFanPlacementStatus("")
 }
-function startFanPlacement(){
+function startFanPlacement() {
     if (fanPlacement) {
         cancelFanPlacement()
         return
     }
     if (!storedCurMdl || !storedFanMdl) {
-        setFanPlacementStatus('Fan models are still loading.')
+        setFanPlacementStatus("Fan models are still loading.")
         return
     }
     exitGroup()
     transformControls.detach()
     const cursors = [storedCurMdl.clone(true), storedCurMdl.clone(true)]
     for (const cursor of cursors) scene.add(cursor)
-    fanPlacement = { type: 'fan', cursors, stage: 'origin', origin: null }
-    adding = 'fan-origin'
+    fanPlacement = { type: "fan", cursors, stage: "origin", origin: null }
+    adding = "fan-origin"
     controls.enabled = false
     transformControls.visible = false
-    setFanPlacementStatus('Click the fan origin. Press Escape to cancel.')
+    setFanPlacementStatus("Click the fan origin. Press Escape to cancel.")
 }
-function startTcanPlacement(){
+function startTcanPlacement() {
     if (fanPlacement) {
         cancelFanPlacement()
         return
     }
     if (!storedCurMdl || !storedTcanMdl) {
-        setFanPlacementStatus('Trash can models are still loading.')
+        setFanPlacementStatus("Trash can models are still loading.")
         return
     }
     exitGroup()
     transformControls.detach()
     const cursor = storedCurMdl.clone(true)
     scene.add(cursor)
-    fanPlacement = { type: 'tcan', cursors: [cursor], stage: 'origin', origin: null }
-    adding = 'tcan'
+    fanPlacement = {
+        type: "tcan",
+        cursors: [cursor],
+        stage: "origin",
+        origin: null,
+    }
+    adding = "tcan"
     controls.enabled = false
     transformControls.visible = false
-    setFanPlacementStatus('Click the trash can base. Press Escape to cancel.')
+    setFanPlacementStatus("Click the trash can base. Press Escape to cancel.")
 }
-function startClothPlacement(){
+function startClothPlacement() {
     if (fanPlacement) {
         cancelFanPlacement()
         return
     }
     exitGroup()
     transformControls.detach()
-    fanPlacement = { type: 'cloth', cursors: [], stage: 'origin', origin: null }
-    adding = 'cloth'
+    fanPlacement = { type: "cloth", cursors: [], stage: "origin", origin: null }
+    adding = "cloth"
     controls.enabled = false
     transformControls.visible = false
-    setFanPlacementStatus('Click where the cloth center should go. Press Escape to cancel.')
+    setFanPlacementStatus(
+        "Click where the cloth center should go. Press Escape to cancel.",
+    )
 }
-function handleFanPlacementClick(e){
-    if (fanPlacement.type === 'cloth') {
+function handleFanPlacementClick(e) {
+    if (fanPlacement.type === "cloth") {
         const point = fanPlacementPoint(e)
         if (!point) return
 
-        const width = Number(document.getElementById('cwid').value)
-        const depth = Number(document.getElementById('chei').value)
-        const separation = Number(document.getElementById('csep').value)
-        const collisionRadius = Number(document.getElementById('crad').value)
-        const stiffness = Number(document.getElementById('cstiff').value)
-        if (!Number.isInteger(width) || width < 2 || width > 64 ||
-            !Number.isInteger(depth) || depth < 2 || depth > 64 ||
-            width * depth > 4096 || !Number.isFinite(separation) || separation <= 0 ||
-            !Number.isFinite(collisionRadius) || collisionRadius <= 0 ||
-            !Number.isFinite(stiffness) || stiffness < 0 || stiffness > 1) {
-            setFanPlacementStatus('Use 2 to 64 points per side, positive spacing and radius, and stiffness from 0 to 1.')
+        const width = Number(document.getElementById("cwid").value)
+        const depth = Number(document.getElementById("chei").value)
+        const separation = Number(document.getElementById("csep").value)
+        const collisionRadius = Number(document.getElementById("crad").value)
+        const stiffness = Number(document.getElementById("cstiff").value)
+        if (
+            !Number.isInteger(width) ||
+            width < 2 ||
+            width > 64 ||
+            !Number.isInteger(depth) ||
+            depth < 2 ||
+            depth > 64 ||
+            width * depth > 4096 ||
+            !Number.isFinite(separation) ||
+            separation <= 0 ||
+            !Number.isFinite(collisionRadius) ||
+            collisionRadius <= 0 ||
+            !Number.isFinite(stiffness) ||
+            stiffness < 0 ||
+            stiffness > 1
+        ) {
+            setFanPlacementStatus(
+                "Use 2 to 64 points per side, positive spacing and radius, and stiffness from 0 to 1.",
+            )
             return
         }
 
@@ -796,17 +940,17 @@ function handleFanPlacementClick(e){
             seperation: separation,
             collisionRadius,
             stiffness,
-            color: document.getElementById('cclr').value
+            color: document.getElementById("cclr").value,
         })
         cancelFanPlacement()
         return
     }
-    if (fanPlacement.type === 'tcan') {
+    if (fanPlacement.type === "tcan") {
         const point = fanPlacementPoint(e)
         if (!point) return
-        const size = Number(document.getElementById('tcanSize').value)
+        const size = Number(document.getElementById("tcanSize").value)
         if (!Number.isFinite(size) || size <= 0) {
-            setFanPlacementStatus('Enter a positive trash can size.')
+            setFanPlacementStatus("Enter a positive trash can size.")
             return
         }
 
@@ -821,35 +965,43 @@ function handleFanPlacementClick(e){
         return
     }
 
-    const originOffset = fanPlacement.stage === 'origin'
-        ? Math.max(Number(document.getElementById('frad').value) || 0, 0)
-        : 0
+    const originOffset =
+        fanPlacement.stage === "origin"
+            ? Math.max(Number(document.getElementById("frad").value) || 0, 0)
+            : 0
     const point = fanPlacementPoint(e, originOffset)
     if (!point) return
 
-    if (fanPlacement.stage === 'origin') {
+    if (fanPlacement.stage === "origin") {
         fanPlacement.origin = point.clone()
         fanPlacement.cursors[0].position.copy(point)
         fanPlacement.cursors[1].position.copy(point)
-        fanPlacement.stage = 'direction'
-        adding = 'fan-direction'
-        setFanPlacementStatus('Click the direction point.')
+        fanPlacement.stage = "direction"
+        adding = "fan-direction"
+        setFanPlacementStatus("Click the direction point.")
         return
     }
 
     const direction = point.clone().sub(fanPlacement.origin)
     fanPlacement.cursors[1].position.copy(point)
     if (direction.lengthSq() < 1e-6) {
-        setFanPlacementStatus('Choose a direction point away from the origin.')
+        setFanPlacementStatus("Choose a direction point away from the origin.")
         return
     }
 
-    const speed = Number(document.getElementById('fspd').value)
-    const radius = Number(document.getElementById('frad').value)
-    const taper = Number(document.getElementById('ftap').value)
-    if (!Number.isFinite(speed) || !Number.isFinite(radius) || radius <= 0 ||
-        !Number.isFinite(taper) || Math.abs(taper) >= Math.PI / 2) {
-        setFanPlacementStatus('Enter a finite speed, positive radius, and taper between -1.57 and 1.57.')
+    const speed = Number(document.getElementById("fspd").value)
+    const radius = Number(document.getElementById("frad").value)
+    const taper = Number(document.getElementById("ftap").value)
+    if (
+        !Number.isFinite(speed) ||
+        !Number.isFinite(radius) ||
+        radius <= 0 ||
+        !Number.isFinite(taper) ||
+        Math.abs(taper) >= Math.PI / 2
+    ) {
+        setFanPlacementStatus(
+            "Enter a finite speed, positive radius, and taper between -1.57 and 1.57.",
+        )
         return
     }
 
@@ -860,7 +1012,7 @@ function handleFanPlacementClick(e){
         { x: direction.x, y: direction.y, z: direction.z },
         speed,
         taper,
-        { initialRadius: radius }
+        { initialRadius: radius },
     )
 
     const visual = storedFanMdl.clone(true)
@@ -870,7 +1022,7 @@ function handleFanPlacementClick(e){
     fanVisuals.push(visual)
     cancelFanPlacement()
 }
-function clear(){
+function clear() {
     cancelFanPlacement()
     exitGroup()
     clearJointsAndAtts()
@@ -913,13 +1065,13 @@ function clear(){
     }
     cloths.length = 0
     engine.cloths = []
-    selectedObject = { type: 'box', ind: 0, fxd: false }
+    selectedObject = { type: "box", ind: 0, fxd: false }
     outlinePass.selectedObjects = []
     welding = false
     sobjn = 0
     transformControls.visible = true
 }
-function clearB(){
+function clearB() {
     exitGroup()
     clearJointsAndAtts()
     if (transformControls) {
@@ -933,26 +1085,29 @@ function clearB(){
     balls = []
     engine.objs = []
     selectedObject = engine.rigidbodies.length
-        ? { type: 'box', ind: 0, fxd: engine.rigidbodies[0].f }
-        : { type: 'none', ind: -1, fxd: false }
+        ? { type: "box", ind: 0, fxd: engine.rigidbodies[0].f }
+        : { type: "none", ind: -1, fxd: false }
 }
-function delCur(){
-    if (groupActive()) { deleteGroup(); return }
+function delCur() {
+    if (groupActive()) {
+        deleteGroup()
+        return
+    }
     const typ = selectedObject.type
     const ind = selectedObject.ind
-    if (typ === 'att') {
+    if (typ === "att") {
         const att = atts[ind]
         if (!att) return
         removeAtts(new Set([att]))
         transformControls.detach()
-        selectedObject = { type: 'none', ind: -1, fxd: false }
+        selectedObject = { type: "none", ind: -1, fxd: false }
         return
     }
-    const targetBody = typ === 'box' ? cubeParts[ind]?.body : null
+    const targetBody = typ === "box" ? cubeParts[ind]?.body : null
     const rb = engine.rigidbodies
     const bs = engine.objs
     if (typ == "box") {
-        if (engine.rigidbodies.length < ind+1) return
+        if (engine.rigidbodies.length < ind + 1) return
         const slccb = cubes[ind]
         if (slccb) {
             scene.remove(slccb)
@@ -990,91 +1145,126 @@ function delCur(){
     if (targetBody) removeAttsForBodies([targetBody])
     transformControls.detach()
     if (engine.rigidbodies.length) {
-        selectedObject = { type: 'box', ind: 0, fxd: engine.rigidbodies[0].f }
+        selectedObject = { type: "box", ind: 0, fxd: engine.rigidbodies[0].f }
     } else if (engine.objs.length) {
-        selectedObject = { type: 'ball', ind: 0, fxd: engine.objs[0].f }
+        selectedObject = { type: "ball", ind: 0, fxd: engine.objs[0].f }
     } else if (engine.fans.length) {
-        selectedObject = { type: 'fan', ind: 0, fxd: true }
+        selectedObject = { type: "fan", ind: 0, fxd: true }
     } else if (engine.tcans.length) {
-        selectedObject = { type: 'tcan', ind: 0, fxd: true }
+        selectedObject = { type: "tcan", ind: 0, fxd: true }
     } else {
-        selectedObject = { type: 'none', ind: -1, fxd: false }
+        selectedObject = { type: "none", ind: -1, fxd: false }
     }
 }
 const fchkbx = document.getElementById("fxchk")
 const fchkbx2 = document.getElementById("fxchk2")
 const clrinp = document.getElementById("bclr")
-document.getElementById('add-ball').addEventListener('click', () => {
+document.getElementById("add-ball").addEventListener("click", () => {
     const isFixed = fchkbx.checked
-    const radius = parseFloat(document.getElementById('bri').value) || 8
+    const radius = parseFloat(document.getElementById("bri").value) || 8
     const ballColor = clrinp.value
     addBall(isFixed, radius, ballColor)
 })
-document.getElementById('clearbtn').addEventListener('click', clear)
-document.getElementById('aothersel').addEventListener('change', e => {
+document.getElementById("clearbtn").addEventListener("click", clear)
+document.getElementById("aothersel").addEventListener("change", (e) => {
     const type = e.target.value
-    document.getElementById('fanutils').classList.toggle('hidden', type !== 'fan')
-    document.getElementById('tcanutils').classList.toggle('hidden', type !== 'tcan')
-    document.getElementById('clothutils').classList.toggle('hidden', type !== 'cloth')
-    document.getElementById('fanaddok').textContent = type === 'fan' ? 'Place fan' : type === 'tcan' ? 'Place trash can' : 'Place cloth'
-    setFanPlacementStatus('')
+    document
+        .getElementById("fanutils")
+        .classList.toggle("hidden", type !== "fan")
+    document
+        .getElementById("tcanutils")
+        .classList.toggle("hidden", type !== "tcan")
+    document
+        .getElementById("clothutils")
+        .classList.toggle("hidden", type !== "cloth")
+    document.getElementById("fanaddok").textContent =
+        type === "fan"
+            ? "Place fan"
+            : type === "tcan"
+              ? "Place trash can"
+              : "Place cloth"
+    setFanPlacementStatus("")
 })
-document.getElementById('fanaddok').addEventListener('click', () => {
-    const type = document.getElementById('aothersel').value
-    if (type === 'tcan') startTcanPlacement()
-    else if (type === 'cloth') startClothPlacement()
+document.getElementById("fanaddok").addEventListener("click", () => {
+    const type = document.getElementById("aothersel").value
+    if (type === "tcan") startTcanPlacement()
+    else if (type === "cloth") startClothPlacement()
     else startFanPlacement()
 })
-document.getElementById('add-box').addEventListener('click', ()=>{
-    initCb({ x: parseFloat(bxi.value), y: parseFloat(byi.value), z: parseFloat(bzi.value), w: parseFloat(bwidi.value), h: parseFloat(bheii.value), d: parseFloat(bdepi.value), mass: parseFloat(bwidi.value)*parseFloat(bheii.value)*parseFloat(bdepi.value), fixed: fchkbx.checked, color:parseInt(clrinp.value.replace('#', ''), 16) })
+document.getElementById("add-box").addEventListener("click", () => {
+    initCb({
+        x: parseFloat(bxi.value),
+        y: parseFloat(byi.value),
+        z: parseFloat(bzi.value),
+        w: parseFloat(bwidi.value),
+        h: parseFloat(bheii.value),
+        d: parseFloat(bdepi.value),
+        mass:
+            parseFloat(bwidi.value) *
+            parseFloat(bheii.value) *
+            parseFloat(bdepi.value),
+        fixed: fchkbx.checked,
+        color: parseInt(clrinp.value.replace("#", ""), 16),
+    })
 })
-document.getElementById('modetrans').addEventListener('click', ()=>{
-    transformControls.setMode('translate')
+document.getElementById("modetrans").addEventListener("click", () => {
+    transformControls.setMode("translate")
 })
-document.getElementById('modescale').addEventListener('click', ()=>{
+document.getElementById("modescale").addEventListener("click", () => {
     if (groupActive()) {
         setGroupInfo("Scale only works on a single object.", true)
-        $('modetrans').click()
+        $("modetrans").click()
         return
     }
-    transformControls.setMode('scale')
+    transformControls.setMode("scale")
 })
-document.getElementById('moderot').addEventListener('click', ()=>{
-    transformControls.setMode('rotate')
+document.getElementById("moderot").addEventListener("click", () => {
+    transformControls.setMode("rotate")
 })
-document.getElementById('wbtn').addEventListener('click', ()=>{
+document.getElementById("wbtn").addEventListener("click", () => {
     exitGroup()
-    welding=true
+    welding = true
     transformControls.visible = false
-    transformControls.detach(); 
+    transformControls.detach()
 })
-fchkbx2.addEventListener("change", ()=>{
-    if (groupActive()) { setGroupFixed(fchkbx2.checked); return }
+fchkbx2.addEventListener("change", () => {
+    if (groupActive()) {
+        setGroupFixed(fchkbx2.checked)
+        return
+    }
     //let selectedObject = { type: 'box', ind: 0 }
-    switch(selectedObject.type){
-        case 'box':
-            if (engine.rigidbodies.length < selectedObject.ind+1) return
-            engine.rigidbodies[selectedObject.ind].f=fchkbx2.checked
+    switch (selectedObject.type) {
+        case "box":
+            if (engine.rigidbodies.length < selectedObject.ind + 1) return
+            engine.rigidbodies[selectedObject.ind].f = fchkbx2.checked
             selectedObject.fxd = fchkbx2.checked
             break
-        case 'ball':
-            if (engine.objs.length < selectedObject.ind+1) return
-            engine.objs[selectedObject.ind].f=fchkbx2.checked
+        case "ball":
+            if (engine.objs.length < selectedObject.ind + 1) return
+            engine.objs[selectedObject.ind].f = fchkbx2.checked
             selectedObject.fxd = fchkbx2.checked
             break
     }
 })
 
-function updProps(){
+function updProps() {
     $("selclramt").innerText = getGroupWhere(clrCond).length
     $("selradamt").innerText = getGroupWhere(radCond).length
-    if (groupActive()) { updGroupProps(); return }
+    if (groupActive()) {
+        updGroupProps()
+        return
+    }
     if (fchkbx2.indeterminate) fchkbx2.indeterminate = false
     const typ = selectedObject.type
     const ind = selectedObject.ind
     const rb = engine.rigidbodies
     const bs = engine.objs
-    const hasSelection = typ === 'box' ? ind < rb.length : typ === 'ball' ? ind < bs.length : false
+    const hasSelection =
+        typ === "box"
+            ? ind < rb.length
+            : typ === "ball"
+              ? ind < bs.length
+              : false
     if (!hasSelection) {
         $("bxip").readOnly = true
         $("byip").readOnly = true
@@ -1082,47 +1272,56 @@ function updProps(){
         $("bclr2").readOnly = true
         return
     }
-    if (!paused){
-        fchkbx2.checked = typ=="box" ? rb[ind].f : bs[ind].f
-        $("bxip").value = typ=="box" ? rb[ind].cx.toFixed(3) : bs[ind].p.x.toFixed(3)
-        $("byip").value = typ=="box" ? rb[ind].cy.toFixed(3) : bs[ind].p.y.toFixed(3)
-        $("bzip").value = typ=="box" ? rb[ind].cz.toFixed(3) : bs[ind].p.z.toFixed(3)
-        $("brp").value = typ=="box" ? 0 : bs[ind].r
-        $("bclr2").value = typ=="box" ? "#"+rb[ind].color.toString(16).slice(-6) : rgbToHex2(balls[ind].mesh.material.color.r,balls[ind].mesh.material.color.g,balls[ind].mesh.material.color.b)
-        $("bmp").value = typ=="box" ? 0 : bs[ind].m.toFixed(3)
+    if (!paused) {
+        fchkbx2.checked = typ == "box" ? rb[ind].f : bs[ind].f
+        $("bxip").value =
+            typ == "box" ? rb[ind].cx.toFixed(3) : bs[ind].p.x.toFixed(3)
+        $("byip").value =
+            typ == "box" ? rb[ind].cy.toFixed(3) : bs[ind].p.y.toFixed(3)
+        $("bzip").value =
+            typ == "box" ? rb[ind].cz.toFixed(3) : bs[ind].p.z.toFixed(3)
+        $("brp").value = typ == "box" ? 0 : bs[ind].r
+        $("bclr2").value =
+            typ == "box"
+                ? "#" + rb[ind].color.toString(16).slice(-6)
+                : rgbToHex2(
+                      balls[ind].mesh.material.color.r,
+                      balls[ind].mesh.material.color.g,
+                      balls[ind].mesh.material.color.b,
+                  )
+        $("bmp").value = typ == "box" ? 0 : bs[ind].m.toFixed(3)
     }
-    const fxd =  typ=="box" ? rb[ind].f : bs[ind].f
-    if (paused || fxd){
-        $("bxip").readOnly=false
-        $("byip").readOnly=false
-        $("bzip").readOnly=false
-        $("bclr2").readOnly=false
+    const fxd = typ == "box" ? rb[ind].f : bs[ind].f
+    if (paused || fxd) {
+        $("bxip").readOnly = false
+        $("byip").readOnly = false
+        $("bzip").readOnly = false
+        $("bclr2").readOnly = false
     } else {
-        $("bxip").readOnly=true
-        $("byip").readOnly=true
-        $("bzip").readOnly=true
-        $("bclr2").readOnly=true
+        $("bxip").readOnly = true
+        $("byip").readOnly = true
+        $("bzip").readOnly = true
+        $("bclr2").readOnly = true
     }
-    if (typ == "box"){
-        $("brp").parentElement.style.display="none"
-        $("bmp").parentElement.style.display="none"
+    if (typ == "box") {
+        $("brp").parentElement.style.display = "none"
+        $("bmp").parentElement.style.display = "none"
     } else {
-
-        $("brp").parentElement.style.display="flex"
-        $("bmp").parentElement.style.display="flex"
+        $("brp").parentElement.style.display = "flex"
+        $("bmp").parentElement.style.display = "flex"
     }
 }
-$("bxip").addEventListener("change", function(e){
-    if (!this.readOnly){
+$("bxip").addEventListener("change", function (e) {
+    if (!this.readOnly) {
         const typ = selectedObject.type
         const ind = selectedObject.ind
         const bs = engine.objs
-        if (typ == "box"){
-            if (engine.rigidbodies.length < ind+1) return
+        if (typ == "box") {
+            if (engine.rigidbodies.length < ind + 1) return
             const part = cubeParts[ind]
             const rb = part.body
             const pc = partCenter(part)
-            
+
             const dx = this.value - pc.x
             if (dx !== 0) {
                 for (const point of rb.pts) {
@@ -1130,25 +1329,25 @@ $("bxip").addEventListener("change", function(e){
                     point.pp.x += dx
                 }
             }
-        } 
-        if (typ == "ball"){
-            if (engine.objs.length < ind+1) return
+        }
+        if (typ == "ball") {
+            if (engine.objs.length < ind + 1) return
             bs[ind].p.x = this.value
             bs[ind].pp.x = this.value
         }
     }
 })
-$("byip").addEventListener("change", function(e){
-    if (!this.readOnly){
+$("byip").addEventListener("change", function (e) {
+    if (!this.readOnly) {
         const typ = selectedObject.type
         const ind = selectedObject.ind
         const bs = engine.objs
-        if (typ == "box"){
-            if (engine.rigidbodies.length < ind+1) return
+        if (typ == "box") {
+            if (engine.rigidbodies.length < ind + 1) return
             const part = cubeParts[ind]
             const rb = part.body
             const pc = partCenter(part)
-            
+
             const dy = this.value - pc.y
             if (dy !== 0) {
                 for (const point of rb.pts) {
@@ -1156,25 +1355,25 @@ $("byip").addEventListener("change", function(e){
                     point.pp.y += dy
                 }
             }
-        } 
-        if (typ == "ball"){
+        }
+        if (typ == "ball") {
             if (engine.objs.length < ind + 1) return
             bs[ind].p.y = this.value
             bs[ind].pp.y = this.value
         }
     }
 })
-$("bzip").addEventListener("change", function(e){
-    if (!this.readOnly){
+$("bzip").addEventListener("change", function (e) {
+    if (!this.readOnly) {
         const typ = selectedObject.type
         const ind = selectedObject.ind
         const bs = engine.objs
-        if (typ == "box"){
-            if (engine.rigidbodies.length < ind+1) return
+        if (typ == "box") {
+            if (engine.rigidbodies.length < ind + 1) return
             const part = cubeParts[ind]
             const rb = part.body
             const pc = partCenter(part)
-            
+
             const dz = this.value - pc.z
             if (dz !== 0) {
                 for (const point of rb.pts) {
@@ -1182,90 +1381,103 @@ $("bzip").addEventListener("change", function(e){
                     point.pp.z += dz
                 }
             }
-        } 
-        if (typ == "ball"){
+        }
+        if (typ == "ball") {
             if (engine.objs.length < ind + 1) return
             bs[ind].p.z = this.value
             bs[ind].pp.z = this.value
         }
     }
 })
-$("brp").addEventListener("change", function(e){
-    if (!this.readOnly){
+$("brp").addEventListener("change", function (e) {
+    if (!this.readOnly) {
         const typ = selectedObject.type
         const ind = selectedObject.ind
         const bs = engine.objs
-        if (typ == "ball"){
+        if (typ == "ball") {
             if (engine.objs.length < ind + 1) return
             const lr = bs[ind].r
             const mesh = balls[ind].mesh
             bs[ind].r = parseFloat(this.value)
-            mesh.scale.copy(new THREE.Vector3(this.value/lr,this.value/lr,this.value/lr))
+            mesh.scale.copy(
+                new THREE.Vector3(
+                    this.value / lr,
+                    this.value / lr,
+                    this.value / lr,
+                ),
+            )
         }
     }
 })
-$("bclr2").addEventListener("change", function(e){
-    if (!this.readOnly){
+$("bclr2").addEventListener("change", function (e) {
+    if (!this.readOnly) {
         const typ = selectedObject.type
         const ind = selectedObject.ind
-        if (typ=="box"){
-            if (engine.rigidbodies.length < ind+1) return
+        if (typ == "box") {
+            if (engine.rigidbodies.length < ind + 1) return
             cubes[ind].material.color.set(this.value)
             engine.rigidbodies[ind].color = parseInt(this.value.substr(1), 16)
         }
-        if (typ=="ball"){
+        if (typ == "ball") {
             if (engine.objs.length < ind + 1) return
             balls[ind].mesh.material.color.set(this.value)
         }
     }
 })
-$("bmp").addEventListener("change", function(e){
-    if (!this.readOnly){
+$("bmp").addEventListener("change", function (e) {
+    if (!this.readOnly) {
         const typ = selectedObject.type
         const ind = selectedObject.ind
-        if (typ=="ball"){
+        if (typ == "ball") {
             if (engine.objs.length < ind + 1) return
-            balls[ind].body.m=parseFloat(this.value)
+            balls[ind].body.m = parseFloat(this.value)
         }
     }
 })
-$("pauplaybtn").addEventListener("click", ()=>{
+$("pauplaybtn").addEventListener("click", () => {
     paused = !paused
     $("pauplaybtn").style.backgroundColor = paused ? "#7d7d7d" : "#282828"
 })
-$("cbalsbtn").addEventListener("click", ()=>{
+$("cbalsbtn").addEventListener("click", () => {
     clearB()
 })
-$("rszbtn").addEventListener("click", ()=>{
+$("rszbtn").addEventListener("click", () => {
     const bi0 = $("wb0").checked
 
-    const winp = parseFloat($('wwid').value)
-    const hinp = parseFloat($('whei').value)
-    const dinp = parseFloat($('wdep').value)
-    const walls = [-winp*0.5, bi0 ? 0 : -hinp*0.5,winp*0.5, bi0 ? hinp : hinp*0.5,-dinp*0.5, dinp*0.5]
-    engine.walls=walls
+    const winp = parseFloat($("wwid").value)
+    const hinp = parseFloat($("whei").value)
+    const dinp = parseFloat($("wdep").value)
+    const walls = [
+        -winp * 0.5,
+        bi0 ? 0 : -hinp * 0.5,
+        winp * 0.5,
+        bi0 ? hinp : hinp * 0.5,
+        -dinp * 0.5,
+        dinp * 0.5,
+    ]
+    engine.walls = walls
     ggeo = new THREE.BoxGeometry(winp, 1, dinp)
     ggeo.attributes.position.setUsage(THREE.DynamicDrawUsage)
-    gcube.geometry=ggeo
-    gcube.position.set(0, bi0 ? -0.5 : -hinp*0.5-0.5, 0)
-    grid.position.y = bi0 ? 0.5 : -hinp*0.5+0.5
+    gcube.geometry = ggeo
+    gcube.position.set(0, bi0 ? -0.5 : -hinp * 0.5 - 0.5, 0)
+    grid.position.y = bi0 ? 0.5 : -hinp * 0.5 + 0.5
     if (skybox) skybox.position.y = floorY + camH
     closePopup("popup")
 })
 $("delbtn").addEventListener("click", delCur)
-$("dnldbtn").addEventListener("click", ()=>{
+$("dnldbtn").addEventListener("click", () => {
     const name = $("fnam").value
     const data = pack(engine)
     download(data, name)
-    $("download").style.display="none"
+    $("download").style.display = "none"
     alert("Downloading...")
 })
-$("impbtn").addEventListener("click", async ()=>{
+$("impbtn").addEventListener("click", async () => {
     const inp = $("fimport")
     const files = inp.files
-    if (files.length == 0){
-        $("info").style.color=errclr
-        $("info").innerText="No input files."
+    if (files.length == 0) {
+        $("info").style.color = errclr
+        $("info").innerText = "No input files."
         return
     }
     const firstfile = files[0]
@@ -1273,63 +1485,73 @@ $("impbtn").addEventListener("click", async ()=>{
     const data = JSON.parse(textData)
     exitGroup()
     clearJointsAndAtts()
-    unpack(data, engine, cubes, balls, VCMs, cubeParts, fanVisuals, tcanVisuals, scene, storedFanMdl, storedTcanMdl)
+    unpack(
+        data,
+        engine,
+        cubes,
+        balls,
+        VCMs,
+        cubeParts,
+        fanVisuals,
+        tcanVisuals,
+        scene,
+        storedFanMdl,
+        storedTcanMdl,
+    )
     scene.add(transformControls.getHelper())
     if (cubes.length) {
-        selectedObject = { type: 'box', ind: 0, fxd: engine.rigidbodies[0].f }
+        selectedObject = { type: "box", ind: 0, fxd: engine.rigidbodies[0].f }
         transformControls.attach(cubes[0])
     } else if (balls.length) {
-        selectedObject = { type: 'ball', ind: 0, fxd: engine.objs[0].f }
+        selectedObject = { type: "ball", ind: 0, fxd: engine.objs[0].f }
         transformControls.attach(balls[0].mesh)
     } else if (fanVisuals.length) {
-        selectedObject = { type: 'fan', ind: 0, fxd: true }
+        selectedObject = { type: "fan", ind: 0, fxd: true }
         transformControls.attach(fanVisuals[0])
     } else if (tcanVisuals.length) {
-        selectedObject = { type: 'tcan', ind: 0, fxd: true }
+        selectedObject = { type: "tcan", ind: 0, fxd: true }
         transformControls.attach(tcanVisuals[0].mesh)
     } else {
-        selectedObject = { type: 'none', ind: -1, fxd: false }
+        selectedObject = { type: "none", ind: -1, fxd: false }
         transformControls.detach()
     }
-    
-    $("info").style.color=infoclr
-    $("info").innerHTML='<img src="info.svg" class="infoimg">Imported'
-})
-$("selclrbtn").addEventListener("click", (e)=>{
-    selGroupWhere(clrCond)
 
+    $("info").style.color = infoclr
+    $("info").innerHTML = '<img src="info.svg" class="infoimg">Imported'
 })
-$("bclrs").addEventListener("change", (e)=>{
+$("selclrbtn").addEventListener("click", (e) => {
+    selGroupWhere(clrCond)
+})
+$("bclrs").addEventListener("change", (e) => {
     wantedColor = e.target.value
 })
-$("selradbtn").addEventListener("click", (e)=>{
+$("selradbtn").addEventListener("click", (e) => {
     selGroupWhere(radCond)
-
 })
-$("brads").addEventListener("change", (e)=>{
+$("brads").addEventListener("change", (e) => {
     wantedRad = e.target.value
 })
-$("settingsok").addEventListener("click", (e)=>{
+$("settingsok").addEventListener("click", (e) => {
     engine.substeps = parseInt($("substeps").value)
     qual = parseInt($("bqual").value)
     closePopup("settings")
 })
-window.onbeforeunload = (e)=>{
+window.onbeforeunload = (e) => {
     //e.preventDefault()
 }
-for (let i = 0; i < 100; i++){
+for (let i = 0; i < 100; i++) {
     addBoxRnd()
 }
 
-const transformControls = new TransformControls(camera, renderer.domElement);
-transformControls.attach(cubes[selectedObject.ind]);
+const transformControls = new TransformControls(camera, renderer.domElement)
+transformControls.attach(cubes[selectedObject.ind])
 transformControls.translationSnap = 5
 transformControls.rotationSnap = Math.PI / 12 //15 deg
 scene.add(transformControls.getHelper())
 
 const GRIDSNAPUNIT = 10.0
 
-transformControls.addEventListener('objectChange', () => {
+transformControls.addEventListener("objectChange", () => {
     const mesh = transformControls.object
     if (!mesh) return
     if (mesh === groupSel.pivot) {
@@ -1337,27 +1559,31 @@ transformControls.addEventListener('objectChange', () => {
         return
     }
 
-    const att = atts.find(item => item.marker === mesh)
+    const att = atts.find((item) => item.marker === mesh)
     if (att) {
         const center = bodyCenter(att.body)
-        att.local.copy(mesh.position)
+        att.local
+            .copy(mesh.position)
             .sub(new THREE.Vector3(center.x, center.y, center.z))
             .applyQuaternion(bodyQuat(att.body).invert())
         updateAttJointPoints(att)
         return
     }
 
-    if (selectedObject.type === 'ball') {
+    if (selectedObject.type === "ball") {
         const { body } = balls[selectedObject.ind]
         const dx = mesh.position.x - body.p.x
         const dy = mesh.position.y - body.p.y
         const dz = mesh.position.z - body.p.z
-        body.p.x += dx; body.pp.x += dx
-        body.p.y += dy; body.pp.y += dy
-        body.p.z += dz; body.pp.z += dz
+        body.p.x += dx
+        body.pp.x += dx
+        body.p.y += dy
+        body.pp.y += dy
+        body.p.z += dz
+        body.pp.z += dz
         return
     }
-    if (selectedObject.type === 'fan') {
+    if (selectedObject.type === "fan") {
         const fan = engine.fans[selectedObject.ind]
         if (!fan || fanVisuals[selectedObject.ind] !== mesh) return
         fan.pos.x = mesh.position.x
@@ -1371,7 +1597,7 @@ transformControls.addEventListener('objectChange', () => {
         fan.dir.z = direction.z
         return
     }
-    if (selectedObject.type === 'tcan') {
+    if (selectedObject.type === "tcan") {
         const item = tcanVisuals[selectedObject.ind]
         const tcan = engine.tcans[selectedObject.ind]
         if (!item || !tcan || item.mesh !== mesh) return
@@ -1380,38 +1606,42 @@ transformControls.addEventListener('objectChange', () => {
         tcan.pos.z = mesh.position.z
         return
     }
-    if (selectedObject.type === 'adder') return
+    if (selectedObject.type === "adder") return
 
     const part = cubeParts[selectedObject.ind]
     const rb = part.body
     const pc = partCenter(part)
-    
+
     const dx = mesh.position.x - pc.x
     const dy = mesh.position.y - pc.y
     const dz = mesh.position.z - pc.z
     if (dx !== 0 || dy !== 0 || dz !== 0) {
         for (const point of rb.pts) {
-            point.p.x += dx; point.p.y += dy; point.p.z += dz
+            point.p.x += dx
+            point.p.y += dy
+            point.p.z += dz
             point.pp.x = point.p.x
             point.pp.y = point.p.y
             point.pp.z = point.p.z
         }
     }
 
-    const previousRotation = mesh.userData.physicsRotation ?? new THREE.Quaternion()
+    const previousRotation =
+        mesh.userData.physicsRotation ?? new THREE.Quaternion()
     const nextRotation = mesh.quaternion.clone().normalize()
-    const previousScale = mesh.userData.physicsScale ?? new THREE.Vector3(1, 1, 1)
-    
+    const previousScale =
+        mesh.userData.physicsScale ?? new THREE.Vector3(1, 1, 1)
+
     if (!mesh.userData.baseDimensions) {
-        mesh.geometry.computeBoundingBox();
-        const box = mesh.geometry.boundingBox;
+        mesh.geometry.computeBoundingBox()
+        const box = mesh.geometry.boundingBox
         mesh.userData.baseDimensions = new THREE.Vector3(
             box.max.x - box.min.x,
             box.max.y - box.min.y,
-            box.max.z - box.min.z
+            box.max.z - box.min.z,
         )
     }
-    const baseDim = mesh.userData.baseDimensions;
+    const baseDim = mesh.userData.baseDimensions
 
     const currentSizeX = mesh.scale.x * baseDim.x
     const currentSizeY = mesh.scale.y * baseDim.y
@@ -1424,17 +1654,23 @@ transformControls.addEventListener('objectChange', () => {
     const nextScale = new THREE.Vector3(
         Math.max(snappedSizeX / baseDim.x, 0.01),
         Math.max(snappedSizeY / baseDim.y, 0.01),
-        Math.max(snappedSizeZ / baseDim.z, 0.01)
-    );
-    
+        Math.max(snappedSizeZ / baseDim.z, 0.01),
+    )
+
     mesh.scale.copy(nextScale)
 
     const sx = nextScale.x / previousScale.x
     const sy = nextScale.y / previousScale.y
     const sz = nextScale.z / previousScale.z
-    
-    if (Math.abs(sx - 1) > 1e-6 || Math.abs(sy - 1) > 1e-6 || Math.abs(sz - 1) > 1e-6) {
-        let previousCenterX = 0, previousCenterY = 0, previousCenterZ = 0
+
+    if (
+        Math.abs(sx - 1) > 1e-6 ||
+        Math.abs(sy - 1) > 1e-6 ||
+        Math.abs(sz - 1) > 1e-6
+    ) {
+        let previousCenterX = 0,
+            previousCenterY = 0,
+            previousCenterZ = 0
         for (const point of part.pts) {
             previousCenterX += point.pp.x
             previousCenterY += point.pp.y
@@ -1448,9 +1684,10 @@ transformControls.addEventListener('objectChange', () => {
         const scaleRatio = new THREE.Vector3(sx, sy, sz)
         const currentOffset = new THREE.Vector3()
         const previousOffset = new THREE.Vector3()
-        
+
         for (const point of part.pts) {
-            currentOffset.set(point.p.x - pc.x, point.p.y - pc.y, point.p.z - pc.z)
+            currentOffset
+                .set(point.p.x - pc.x, point.p.y - pc.y, point.p.z - pc.z)
                 .applyQuaternion(inverseRotation)
                 .multiply(scaleRatio)
                 .applyQuaternion(nextRotation)
@@ -1466,9 +1703,13 @@ transformControls.addEventListener('objectChange', () => {
         mesh.userData.physicsScale = previousScale
     }
 
-    const rotationDelta = nextRotation.clone().multiply(previousRotation.clone().invert())
+    const rotationDelta = nextRotation
+        .clone()
+        .multiply(previousRotation.clone().invert())
     if (rotationDelta.angleTo(new THREE.Quaternion()) > 1e-10) {
-        let previousCenterX = 0, previousCenterY = 0, previousCenterZ = 0
+        let previousCenterX = 0,
+            previousCenterY = 0,
+            previousCenterZ = 0
         for (const point of rb.pts) {
             previousCenterX += point.pp.x
             previousCenterY += point.pp.y
@@ -1481,7 +1722,8 @@ transformControls.addEventListener('objectChange', () => {
         const currentOffset = new THREE.Vector3()
         const previousOffset = new THREE.Vector3()
         for (const point of rb.pts) {
-            currentOffset.set(point.p.x - pc.x, point.p.y - pc.y, point.p.z - pc.z)
+            currentOffset
+                .set(point.p.x - pc.x, point.p.y - pc.y, point.p.z - pc.z)
                 .applyQuaternion(rotationDelta)
             point.p.x = pc.x + currentOffset.x
             point.p.y = pc.y + currentOffset.y
@@ -1493,11 +1735,11 @@ transformControls.addEventListener('objectChange', () => {
         previousRotation.copy(nextRotation)
         mesh.userData.physicsRotation = previousRotation
     }
-    
+
     rb.update()
     boxToCube(selectedObject.ind)
 })
-transformControls.addEventListener('dragging-changed', (e) => {
+transformControls.addEventListener("dragging-changed", (e) => {
     controls.enabled = !e.value
     if (transformControls.object === groupSel.pivot) {
         if (e.value) beginGroupDrag()
@@ -1507,7 +1749,7 @@ transformControls.addEventListener('dragging-changed', (e) => {
 const groupSel = {
     items: [],
     pivot: new THREE.Object3D(),
-    drag: null
+    drag: null,
 }
 scene.add(groupSel.pivot)
 
@@ -1518,79 +1760,109 @@ const gq2 = new THREE.Quaternion()
 const gbox = new THREE.Box3()
 
 let groupInfoShown = false
-const clrCond = (item)=>{
-    if (item.type == "box"){
-        const color = "#"+item.root.material.color.getHexString()
+const clrCond = (item) => {
+    if (item.type == "box") {
+        const color = "#" + item.root.material.color.getHexString()
         if (color == wantedColor) return true
     }
-    if (item.type == "ball"){
+    if (item.type == "ball") {
         const color = rgbToHex(...engine.objs[item.ind].c)
         if (color == wantedColor) return true
     }
     return false
 }
-const radCond = (item)=>{
-    if (item.type == "ball"){
+const radCond = (item) => {
+    if (item.type == "ball") {
         const radius = engine.objs[item.ind].r
         if (radius == wantedRad) return true
     }
     return false
 }
-function setGroupInfo(text, isError = false){
+function setGroupInfo(text, isError = false) {
     const el = $("info")
     el.style.color = isError ? errclr : infoclr
-    el.innerHTML = isError ? '<img src="err.svg" class="infoimg">' : '<img src="info.svg" class="infoimg">' + text
+    el.innerHTML = isError
+        ? '<img src="err.svg" class="infoimg">'
+        : '<img src="info.svg" class="infoimg">' + text
     groupInfoShown = true
 }
-function clearGroupInfo(){
+function clearGroupInfo() {
     if (!groupInfoShown) return
     groupInfoShown = false
     const el = $("info")
-    el.style.color = ''
-    el.innerText = 'Info'
+    el.style.color = ""
+    el.innerText = "Info"
 }
 
-function groupActive(){
+function groupActive() {
     return groupSel.items.length > 0
 }
-function allItems(){
+function allItems() {
     const items = []
     for (let i = 0; i < cubes.length; i++) {
         if (!cubeParts[i]) continue
-        items.push({ type: 'box', ind: i, root: cubes[i], part: cubeParts[i] })
+        items.push({ type: "box", ind: i, root: cubes[i], part: cubeParts[i] })
     }
     for (let i = 0; i < balls.length; i++) {
-        items.push({ type: 'ball', ind: i, root: balls[i].mesh, ball: balls[i] })
+        items.push({
+            type: "ball",
+            ind: i,
+            root: balls[i].mesh,
+            ball: balls[i],
+        })
     }
     for (let i = 0; i < fanVisuals.length; i++) {
         if (!engine.fans[i]) continue
-        items.push({ type: 'fan', ind: i, root: fanVisuals[i], fan: engine.fans[i] })
+        items.push({
+            type: "fan",
+            ind: i,
+            root: fanVisuals[i],
+            fan: engine.fans[i],
+        })
     }
     for (let i = 0; i < tcanVisuals.length; i++) {
         if (!engine.tcans[i]) continue
-        items.push({ type: 'tcan', ind: i, root: tcanVisuals[i].mesh, tcanItem: tcanVisuals[i], tcan: engine.tcans[i] })
+        items.push({
+            type: "tcan",
+            ind: i,
+            root: tcanVisuals[i].mesh,
+            tcanItem: tcanVisuals[i],
+            tcan: engine.tcans[i],
+        })
     }
     return items
 }
 
-function currentSelectionRoots(){
-    if (groupActive()) return groupSel.items.map(it => it.root)
+function currentSelectionRoots() {
+    if (groupActive()) return groupSel.items.map((it) => it.root)
     const { type, ind } = selectedObject
-    const root = type === 'box' ? cubes[ind]
-        : type === 'ball' ? balls[ind]?.mesh
-        : type === 'fan' ? fanVisuals[ind]
-        : type === 'tcan' ? tcanVisuals[ind]?.mesh
-        : null
-    return root && root.parent && transformControls.object === root ? [root] : []
+    const root =
+        type === "box"
+            ? cubes[ind]
+            : type === "ball"
+              ? balls[ind]?.mesh
+              : type === "fan"
+                ? fanVisuals[ind]
+                : type === "tcan"
+                  ? tcanVisuals[ind]?.mesh
+                  : null
+    return root && root.parent && transformControls.object === root
+        ? [root]
+        : []
 }
 
-function selectSingle(it){
-    const fxd = it.type === 'box' ? it.part.body.f : it.type === 'ball' ? it.ball.body.f : true
+function selectSingle(it) {
+    const fxd =
+        it.type === "box"
+            ? it.part.body.f
+            : it.type === "ball"
+              ? it.ball.body.f
+              : true
     selectedObject = { type: it.type, ind: it.ind, fxd }
     transformControls.attach(it.root)
 }
 
-function selGroup(items){
+function selGroup(items) {
     if (items.length >= 2) {
         enterGroup(items)
         return
@@ -1600,30 +1872,34 @@ function selGroup(items){
         selectSingle(items[0])
     } else {
         transformControls.detach()
-        selectedObject = { type: 'none', ind: -1, fxd: false }
+        selectedObject = { type: "none", ind: -1, fxd: false }
     }
 }
-function commitRoots(roots){
+function commitRoots(roots) {
     const wanted = new Set(roots)
-    const items = allItems().filter(it => wanted.has(it.root))
+    const items = allItems().filter((it) => wanted.has(it.root))
     selGroup(items)
 }
-function getGroupWhere(condition){
-    return allItems().filter(item => condition(item))
+function getGroupWhere(condition) {
+    return allItems().filter((item) => condition(item))
 }
-function selGroupWhere(condition){
+function selGroupWhere(condition) {
     const items = getGroupWhere(condition)
     console.log(items)
     selGroup(items)
 }
-function groupAnchor(it){
-    if (it.type === 'box') return partCenter(it.part)
-    if (it.type === 'ball') return it.ball.body.p
+function groupAnchor(it) {
+    if (it.type === "box") return partCenter(it.part)
+    if (it.type === "ball") return it.ball.body.p
     return it.root.position
 }
-function syncGroupPivot(){
-    let minX = Infinity, minY = Infinity, minZ = Infinity
-    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity
+function syncGroupPivot() {
+    let minX = Infinity,
+        minY = Infinity,
+        minZ = Infinity
+    let maxX = -Infinity,
+        maxY = -Infinity,
+        maxZ = -Infinity
     for (const it of groupSel.items) {
         const p = groupAnchor(it)
         if (p.x < minX) minX = p.x
@@ -1633,24 +1909,28 @@ function syncGroupPivot(){
         if (p.y > maxY) maxY = p.y
         if (p.z > maxZ) maxZ = p.z
     }
-    groupSel.pivot.position.set((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2)
+    groupSel.pivot.position.set(
+        (minX + maxX) / 2,
+        (minY + maxY) / 2,
+        (minZ + maxZ) / 2,
+    )
     groupSel.pivot.quaternion.identity()
     groupSel.pivot.scale.set(1, 1, 1)
     groupSel.pivot.updateMatrixWorld(true)
 }
 
-function enterGroup(items){
+function enterGroup(items) {
     if (groupSel.drag) endGroupDrag()
     groupSel.items = items
-    selectedObject = { type: 'none', ind: -1, fxd: false }
-    if (transformControls.mode === 'scale') $('modetrans').click()
+    selectedObject = { type: "none", ind: -1, fxd: false }
+    if (transformControls.mode === "scale") $("modetrans").click()
     syncGroupPivot()
     transformControls.attach(groupSel.pivot)
-    outlinePass.selectedObjects = items.map(it => it.root)
+    outlinePass.selectedObjects = items.map((it) => it.root)
     setGroupInfo(`${items.length} objects selected`)
 }
 
-function exitGroup(){
+function exitGroup() {
     if (!groupActive()) return
     if (groupSel.drag) endGroupDrag()
     groupSel.items = []
@@ -1659,26 +1939,30 @@ function exitGroup(){
     clearGroupInfo()
 }
 
-function syncGroup(){
+function syncGroup() {
     if (!groupActive() || transformControls.dragging) return
-    const alive = groupSel.items.filter(it => it.root.parent)
+    const alive = groupSel.items.filter((it) => it.root.parent)
     if (alive.length !== groupSel.items.length) {
-        commitRoots(alive.map(it => it.root))
+        commitRoots(alive.map((it) => it.root))
         return
     }
     syncGroupPivot()
 }
 
-function beginGroupDrag(){
+function beginGroupDrag() {
     groupSel.pivot.updateMatrixWorld(true)
     const d = {
         startInv: groupSel.pivot.matrixWorld.clone().invert(),
         startQ: groupSel.pivot.quaternion.clone(),
-        bodies: [], balls: [], fans: [], tcans: [], cubes: []
+        bodies: [],
+        balls: [],
+        fans: [],
+        tcans: [],
+        cubes: [],
     }
     const moved = new Set()
     for (const it of groupSel.items) {
-        if (it.type === 'box') {
+        if (it.type === "box") {
             const body = it.part.body
             if (moved.has(body)) continue
             moved.add(body)
@@ -1689,25 +1973,45 @@ function beginGroupDrag(){
                 start[i * 3 + 1] = pts[i].p.y
                 start[i * 3 + 2] = pts[i].p.z
             }
-            d.bodies.push({ body, start, wasFixed: body.f, q0: body.q ? { ...body.q } : null })
-        } else if (it.type === 'ball') {
+            d.bodies.push({
+                body,
+                start,
+                wasFixed: body.f,
+                q0: body.q ? { ...body.q } : null,
+            })
+        } else if (it.type === "ball") {
             const body = it.ball.body
-            d.balls.push({ body, start: new THREE.Vector3(body.p.x, body.p.y, body.p.z), wasFixed: body.f })
-        } else if (it.type === 'fan') {
-            d.fans.push({ fan: it.fan, mesh: it.root, pos: it.root.position.clone(), quat: it.root.quaternion.clone() })
-        } else if (it.type === 'tcan') {
-            d.tcans.push({ tcan: it.tcan, size: it.tcanItem.size, mesh: it.root, pos: it.root.position.clone() })
+            d.balls.push({
+                body,
+                start: new THREE.Vector3(body.p.x, body.p.y, body.p.z),
+                wasFixed: body.f,
+            })
+        } else if (it.type === "fan") {
+            d.fans.push({
+                fan: it.fan,
+                mesh: it.root,
+                pos: it.root.position.clone(),
+                quat: it.root.quaternion.clone(),
+            })
+        } else if (it.type === "tcan") {
+            d.tcans.push({
+                tcan: it.tcan,
+                size: it.tcanItem.size,
+                mesh: it.root,
+                pos: it.root.position.clone(),
+            })
         }
     }
     for (let i = 0; i < cubes.length; i++) {
-        if (cubeParts[i] && moved.has(cubeParts[i].body)) d.cubes.push({ mesh: cubes[i], quat: cubes[i].quaternion.clone() })
+        if (cubeParts[i] && moved.has(cubeParts[i].body))
+            d.cubes.push({ mesh: cubes[i], quat: cubes[i].quaternion.clone() })
     }
     groupSel.drag = d
     for (const b of d.bodies) b.body.f = true
     for (const b of d.balls) b.body.f = true
 }
 
-function applyGroupTransform(){
+function applyGroupTransform() {
     const d = groupSel.drag
     if (!d) return
     const pivot = groupSel.pivot
@@ -1719,15 +2023,26 @@ function applyGroupTransform(){
     for (const b of d.bodies) {
         const pts = b.body.pts
         for (let i = 0; i < pts.length; i++) {
-            gv.set(b.start[i * 3], b.start[i * 3 + 1], b.start[i * 3 + 2]).applyMatrix4(gm)
+            gv.set(
+                b.start[i * 3],
+                b.start[i * 3 + 1],
+                b.start[i * 3 + 2],
+            ).applyMatrix4(gm)
             const pt = pts[i]
-            pt.p.x = gv.x; pt.p.y = gv.y; pt.p.z = gv.z
-            pt.pp.x = gv.x; pt.pp.y = gv.y; pt.pp.z = gv.z
+            pt.p.x = gv.x
+            pt.p.y = gv.y
+            pt.p.z = gv.z
+            pt.pp.x = gv.x
+            pt.pp.y = gv.y
+            pt.pp.z = gv.z
         }
         b.body.f = true
         if (b.q0 && b.body.q) {
             gq2.set(b.q0.x, b.q0.y, b.q0.z, b.q0.w).premultiply(gq)
-            b.body.q.w = gq2.w; b.body.q.x = gq2.x; b.body.q.y = gq2.y; b.body.q.z = gq2.z
+            b.body.q.w = gq2.w
+            b.body.q.x = gq2.x
+            b.body.q.y = gq2.y
+            b.body.q.z = gq2.z
         }
         b.body.update()
     }
@@ -1738,8 +2053,12 @@ function applyGroupTransform(){
     for (const b of d.balls) {
         gv.copy(b.start).applyMatrix4(gm)
         const body = b.body
-        body.p.x = gv.x; body.p.y = gv.y; body.p.z = gv.z
-        body.pp.x = gv.x; body.pp.y = gv.y; body.pp.z = gv.z
+        body.p.x = gv.x
+        body.p.y = gv.y
+        body.p.z = gv.z
+        body.pp.x = gv.x
+        body.pp.y = gv.y
+        body.pp.z = gv.z
         body.f = true
     }
     for (const f of d.fans) {
@@ -1749,7 +2068,9 @@ function applyGroupTransform(){
         f.fan.pos.y = f.mesh.position.y
         f.fan.pos.z = f.mesh.position.z
         gv.set(1, 0, 0).applyQuaternion(f.mesh.quaternion).normalize()
-        f.fan.dir.x = gv.x; f.fan.dir.y = gv.y; f.fan.dir.z = gv.z
+        f.fan.dir.x = gv.x
+        f.fan.dir.y = gv.y
+        f.fan.dir.z = gv.z
     }
     for (const t of d.tcans) {
         t.mesh.position.copy(t.pos).applyMatrix4(gm)
@@ -1759,7 +2080,7 @@ function applyGroupTransform(){
     }
 }
 
-function endGroupDrag(){
+function endGroupDrag() {
     const d = groupSel.drag
     if (!d) return
     groupSel.drag = null
@@ -1768,30 +2089,33 @@ function endGroupDrag(){
     syncGroupPivot()
 }
 
-function updGroupProps(){
+function updGroupProps() {
     for (const id of ["bxip", "byip", "bzip", "bclr2"]) $(id).readOnly = true
     if (groupSel.drag) return
-    let fixed = 0, total = 0
+    let fixed = 0,
+        total = 0
     for (const it of groupSel.items) {
-        if (it.type !== 'box' && it.type !== 'ball') continue
+        if (it.type !== "box" && it.type !== "ball") continue
         total++
-        if (it.type === 'box' ? it.part.body.f : it.ball.body.f) fixed++
+        if (it.type === "box" ? it.part.body.f : it.ball.body.f) fixed++
     }
     fchkbx2.indeterminate = fixed > 0 && fixed < total
     fchkbx2.checked = total > 0 && fixed === total
 }
-function setGroupFixed(value){
+function setGroupFixed(value) {
     for (const it of groupSel.items) {
-        if (it.type === 'box') it.part.body.f = value
-        else if (it.type === 'ball') it.ball.body.f = value
+        if (it.type === "box") it.part.body.f = value
+        else if (it.type === "ball") it.ball.body.f = value
     }
     fchkbx2.indeterminate = false
 }
 
-function deleteGroup(){
+function deleteGroup() {
     const items = groupSel.items.slice()
     exitGroup()
-    const bodies = new Set(items.filter(it => it.type === 'box').map(it => it.part.body))
+    const bodies = new Set(
+        items.filter((it) => it.type === "box").map((it) => it.part.body),
+    )
     removeAttsForBodies(bodies)
     for (let i = cubes.length - 1; i >= 0; i--) {
         if (!bodies.has(cubeParts[i].body)) continue
@@ -1808,7 +2132,9 @@ function deleteGroup(){
         if (k >= 0) engine.rigidbodies.splice(k, 1)
     }
     const byIndexDesc = (a, b) => b.ind - a.ind
-    for (const it of items.filter(it => it.type === 'ball').sort(byIndexDesc)) {
+    for (const it of items
+        .filter((it) => it.type === "ball")
+        .sort(byIndexDesc)) {
         const ball = balls[it.ind]
         if (!ball) continue
         scene.remove(ball.mesh)
@@ -1818,66 +2144,80 @@ function deleteGroup(){
         if (k >= 0) engine.objs.splice(k, 1)
         balls.splice(it.ind, 1)
     }
-    for (const it of items.filter(it => it.type === 'fan').sort(byIndexDesc)) {
+    for (const it of items
+        .filter((it) => it.type === "fan")
+        .sort(byIndexDesc)) {
         scene.remove(fanVisuals[it.ind])
         engine.fans.splice(it.ind, 1)
         fanVisuals.splice(it.ind, 1)
     }
-    for (const it of items.filter(it => it.type === 'tcan').sort(byIndexDesc)) {
+    for (const it of items
+        .filter((it) => it.type === "tcan")
+        .sort(byIndexDesc)) {
         scene.remove(tcanVisuals[it.ind].mesh)
         engine.tcans.splice(it.ind, 1)
         tcanVisuals.splice(it.ind, 1)
     }
     transformControls.detach()
-    selectedObject = { type: 'none', ind: -1, fxd: false }
+    selectedObject = { type: "none", ind: -1, fxd: false }
 }
-function dupeMesh(mesh){
-    const clone = mesh.clone();
-    clone.geometry = mesh.geometry.clone();
-    clone.material = mesh.material.clone();
+function dupeMesh(mesh) {
+    const clone = mesh.clone()
+    clone.geometry = mesh.geometry.clone()
+    clone.material = mesh.material.clone()
     return clone
 }
 const MARQUEEMINPX = 4
-const marqueeEl = document.createElement('div')
-marqueeEl.style.cssText = 'position:fixed;display:none;pointer-es:none;z-ind:50;box-sizing:border-box;' +
-    'border:1px solid white;background:#ffffff00;'
+const marqueeEl = document.createElement("div")
+marqueeEl.style.cssText =
+    "position:fixed;display:none;pointer-es:none;z-ind:50;box-sizing:border-box;" +
+    "border:1px solid white;background:#ffffff00;"
 document.body.appendChild(marqueeEl)
 let marquee = null
 
-function drawMarquee(){
-    const dragged = Math.hypot(marquee.x1 - marquee.x0, marquee.y1 - marquee.y0) >= MARQUEEMINPX
-    marqueeEl.style.display = dragged ? 'block' : 'none'
-    marqueeEl.style.left = Math.min(marquee.x0, marquee.x1) + 'px'
-    marqueeEl.style.top = Math.min(marquee.y0, marquee.y1) + 'px'
-    marqueeEl.style.width = Math.abs(marquee.x1 - marquee.x0) + 'px'
-    marqueeEl.style.height = Math.abs(marquee.y1 - marquee.y0) + 'px'
+function drawMarquee() {
+    const dragged =
+        Math.hypot(marquee.x1 - marquee.x0, marquee.y1 - marquee.y0) >=
+        MARQUEEMINPX
+    marqueeEl.style.display = dragged ? "block" : "none"
+    marqueeEl.style.left = Math.min(marquee.x0, marquee.x1) + "px"
+    marqueeEl.style.top = Math.min(marquee.y0, marquee.y1) + "px"
+    marqueeEl.style.width = Math.abs(marquee.x1 - marquee.x0) + "px"
+    marqueeEl.style.height = Math.abs(marquee.y1 - marquee.y0) + "px"
 }
-function endMarqueeUI(pointerId){
+function endMarqueeUI(pointerId) {
     marquee = null
-    marqueeEl.style.display = 'none'
-    document.body.style.userSelect = ''
-    try { renderer.domElement.releasePointerCapture(pointerId) } catch (e) { /* already released */ }
+    marqueeEl.style.display = "none"
+    document.body.style.userSelect = ""
+    try {
+        renderer.domElement.releasePointerCapture(pointerId)
+    } catch (e) {
+        /* already released */
+    }
 }
-function cancelMarquee(){
+function cancelMarquee() {
     if (!marquee) return false
     endMarqueeUI(marquee.id)
     return true
 }
 
-function itemScreenRect(it, cr){
-    if (it.type === 'ball') {
+function itemScreenRect(it, cr) {
+    if (it.type === "ball") {
         const p = it.ball.body.p
         gv.set(p.x, p.y, p.z).applyMatrix4(camera.matrixWorldInverse)
         const depth = -gv.z
         if (depth <= camera.near) return null
-        const rad = it.ball.body.r * camera.projectionMatrix.elements[5] / depth * cr.height / 2
+        const rad =
+            (((it.ball.body.r * camera.projectionMatrix.elements[5]) / depth) *
+                cr.height) /
+            2
         gv.applyMatrix4(camera.projectionMatrix)
         const cx = cr.left + (gv.x * 0.5 + 0.5) * cr.width
         const cy = cr.top + (-gv.y * 0.5 + 0.5) * cr.height
         return { l: cx - rad, r: cx + rad, t: cy - rad, b: cy + rad }
     }
     const pts = []
-    if (it.type === 'box') {
+    if (it.type === "box") {
         for (const q of it.part.pts) pts.push(q.p)
     } else {
         gbox.setFromObject(it.root)
@@ -1886,14 +2226,17 @@ function itemScreenRect(it, cr){
             pts.push({
                 x: i & 1 ? gbox.max.x : gbox.min.x,
                 y: i & 2 ? gbox.max.y : gbox.min.y,
-                z: i & 4 ? gbox.max.z : gbox.min.z
+                z: i & 4 ? gbox.max.z : gbox.min.z,
             })
         }
     }
-    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity
+    let l = Infinity,
+        t = Infinity,
+        r = -Infinity,
+        b = -Infinity
     for (const p of pts) {
         gv.set(p.x, p.y, p.z).applyMatrix4(camera.matrixWorldInverse)
-        if (gv.z > -camera.near) continue            // behind the camera
+        if (gv.z > -camera.near) continue // behind the camera
         gv.applyMatrix4(camera.projectionMatrix)
         const sx = cr.left + (gv.x * 0.5 + 0.5) * cr.width
         const sy = cr.top + (-gv.y * 0.5 + 0.5) * cr.height
@@ -1905,35 +2248,50 @@ function itemScreenRect(it, cr){
     return l === Infinity ? null : { l, r, t, b }
 }
 
-function boxSelect(m){
-    const sl = Math.min(m.x0, m.x1), sr = Math.max(m.x0, m.x1)
-    const st = Math.min(m.y0, m.y1), sb = Math.max(m.y0, m.y1)
+function boxSelect(m) {
+    const sl = Math.min(m.x0, m.x1),
+        sr = Math.max(m.x0, m.x1)
+    const st = Math.min(m.y0, m.y1),
+        sb = Math.max(m.y0, m.y1)
     camera.updateMatrixWorld()
     scene.updateMatrixWorld(true)
     const cr = renderer.domElement.getBoundingClientRect()
-    const hits = allItems().filter(it => {
+    const hits = allItems().filter((it) => {
         const r = itemScreenRect(it, cr)
         return r && r.r >= sl && r.l <= sr && r.b >= st && r.t <= sb
     })
-    const roots = hits.map(it => it.root)
+    const roots = hits.map((it) => it.root)
     commitRoots(m.additive ? [...currentSelectionRoots(), ...roots] : roots)
 }
 
-function pickItemAt(e){
+function pickItemAt(e) {
     const cr = renderer.domElement.getBoundingClientRect()
     mouse.x = ((e.clientX - cr.left) / cr.width) * 2 - 1
     mouse.y = -((e.clientY - cr.top) / cr.height) * 2 + 1
     raycaster.setFromCamera(mouse, camera)
     const items = allItems()
-    const hit = raycaster.intersectObjects(items.map(it => it.root), true)[0]
+    const hit = raycaster.intersectObjects(
+        items.map((it) => it.root),
+        true,
+    )[0]
     if (!hit) return null
-    return items.find(it => it.root === hit.object || it.root.getObjectById(hit.object.id) === hit.object) ?? null
+    return (
+        items.find(
+            (it) =>
+                it.root === hit.object ||
+                it.root.getObjectById(hit.object.id) === hit.object,
+        ) ?? null
+    )
 }
-function toggleAt(e){
+function toggleAt(e) {
     const it = pickItemAt(e)
     if (!it) return
     const roots = currentSelectionRoots()
-    commitRoots(roots.includes(it.root) ? roots.filter(r => r !== it.root) : [...roots, it.root])
+    commitRoots(
+        roots.includes(it.root)
+            ? roots.filter((r) => r !== it.root)
+            : [...roots, it.root],
+    )
 }
 function handleSingleClick(e) {
     if (fanPlacement) {
@@ -1946,88 +2304,108 @@ function handleSingleClick(e) {
     mouse.y = -((e.clientY - canvasBounds.top) / canvasBounds.height) * 2 + 1
     raycaster.setFromCamera(mouse, camera)
 
-    const selectableMeshes = [...cubes, ...balls.map(ball => ball.mesh), ...fanVisuals, ...tcanVisuals.map(item => item.mesh)]
+    const selectableMeshes = [
+        ...cubes,
+        ...balls.map((ball) => ball.mesh),
+        ...fanVisuals,
+        ...tcanVisuals.map((item) => item.mesh),
+    ]
     if (am) selectableMeshes.push(am)
     const intersects = raycaster.intersectObjects(selectableMeshes, true)
-    
+
     if (intersects.length > 0) {
-        if (transformControls.dragging || intersects[0].object.type === 'TransformControlsPlane') return
+        if (
+            transformControls.dragging ||
+            intersects[0].object.type === "TransformControlsPlane"
+        )
+            return
         exitGroup()
     } else {
         exitGroup()
         transformControls.detach()
-        selectedObject = { type: 'none', ind: -1, fxd: false }
+        selectedObject = { type: "none", ind: -1, fxd: false }
     }
 }
-function samePosAttAs(att){
+function samePosAttAs(att) {
     const pos = att.marker.position
     let out = []
-    for (let i = 0; i < atts.length; i++){ // feelin' loopy today *tonight
-        if (att !== atts[i] && atts[i].marker.pos.distanceTo(pos) < 1e-6){
+    for (let i = 0; i < atts.length; i++) {
+        // feelin' loopy today *tonight
+        if (att !== atts[i] && atts[i].marker.pos.distanceTo(pos) < 1e-6) {
             out.push(atts[i])
         }
     }
     return out
 }
-window.addEventListener('pointerdown', (e) => {
-    if (e.target !== renderer.domElement) return
-    if (e.button !== 0 || !e.isPrimary) return
-    if (fanPlacement || welding || transformControls.dragging) return
-    
-    if (isPicking){
-        const picker = curPicker
-        if (picker.dataset.pickType === 'att') {
-            const bounds = renderer.domElement.getBoundingClientRect()
-            mouse.x = ((e.clientX - bounds.left) / bounds.width) * 2 - 1
-            mouse.y = -((e.clientY - bounds.top) / bounds.height) * 2 + 1
-            raycaster.setFromCamera(mouse, camera)
-            const hit = raycaster.intersectObjects(atts.map(att => att.marker), true)[0]
-            const att = attFromMarkerHit(hit)
-            if (!att) return
-            picker.dataset.pickInd = String(att.id)
-            picker.textContent = `Att ${att.id}`
-            picker.style.fontSize = 'small'
-            isPicking = false
-            return
+window.addEventListener(
+    "pointerdown",
+    (e) => {
+        if (e.target !== renderer.domElement) return
+        if (e.button !== 0 || !e.isPrimary) return
+        if (fanPlacement || welding || transformControls.dragging) return
+
+        if (isPicking) {
+            const picker = curPicker
+            if (picker.dataset.pickType === "att") {
+                const bounds = renderer.domElement.getBoundingClientRect()
+                mouse.x = ((e.clientX - bounds.left) / bounds.width) * 2 - 1
+                mouse.y = -((e.clientY - bounds.top) / bounds.height) * 2 + 1
+                raycaster.setFromCamera(mouse, camera)
+                const hit = raycaster.intersectObjects(
+                    atts.map((att) => att.marker),
+                    true,
+                )[0]
+                const att = attFromMarkerHit(hit)
+                if (!att) return
+                picker.dataset.pickInd = String(att.id)
+                picker.textContent = `Att ${att.id}`
+                picker.style.fontSize = "small"
+                isPicking = false
+                return
+            }
+            const o = pickItemAt(e)
+            if (o) {
+                const pickType = picker.dataset.pickType
+                if (pickType && pickType !== o.type) return
+                picker.setAttribute("data-pick-type", o.type)
+                picker.setAttribute("data-obj-ind", o.ind)
+                picker.innerText =
+                    o.type.charAt(0).toUpperCase() + o.type.slice(1)
+                picker.style.fontSize = "small"
+                isPicking = false
+                return
+            }
         }
-        const o = pickItemAt(e)
-        if (o){
-            const pickType = picker.dataset.pickType
-            if (pickType && pickType !== o.type) return
-            picker.setAttribute("data-pick-type", o.type)
-            picker.setAttribute("data-obj-ind", o.ind)
-            picker.innerText = o.type.charAt(0).toUpperCase()+o.type.slice(1)
-            picker.style.fontSize = "small"
-            isPicking=false
-            return
+
+        if (transformControls.axis) return
+
+        marquee = {
+            id: e.pointerId,
+            x0: e.clientX,
+            y0: e.clientY,
+            x1: e.clientX,
+            y1: e.clientY,
+            additive: e.shiftKey,
         }
-    }
-
-    if (transformControls.axis) return
-
-    marquee = {
-        id: e.pointerId,
-        x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY,
-        additive: e.shiftKey
-    }
-    renderer.domElement.setPointerCapture(e.pointerId)
-    document.body.style.userSelect = 'none'
-
-}, true)
-renderer.domElement.addEventListener('pointermove', (e) => {
+        renderer.domElement.setPointerCapture(e.pointerId)
+        document.body.style.userSelect = "none"
+    },
+    true,
+)
+renderer.domElement.addEventListener("pointermove", (e) => {
     if (!marquee || e.pointerId !== marquee.id) return
     marquee.x1 = e.clientX
     marquee.y1 = e.clientY
     drawMarquee()
 })
 
-renderer.domElement.addEventListener('pointerup', (e) => {
+renderer.domElement.addEventListener("pointerup", (e) => {
     if (!marquee || e.pointerId !== marquee.id) return
     const m = marquee
     m.x1 = e.clientX
     m.y1 = e.clientY
     endMarqueeUI(e.pointerId)
-    
+
     const isClick = Math.hypot(m.x1 - m.x0, m.y1 - m.y0) < MARQUEEMINPX
     if (isClick) {
         if (m.additive) toggleAt(e)
@@ -2037,20 +2415,24 @@ renderer.domElement.addEventListener('pointerup', (e) => {
     }
 })
 
-renderer.domElement.addEventListener('pointercancel', () => { cancelMarquee() })
-window.addEventListener('keydown', (e) => {
-    if (e.key === 'Shift' && !fanPlacement && !welding) renderer.domElement.style.cursor = 'crosshair'
+renderer.domElement.addEventListener("pointercancel", () => {
+    cancelMarquee()
 })
-window.addEventListener('keyup', (e) => {
-    if (e.key === 'Shift') renderer.domElement.style.cursor = ''
+window.addEventListener("keydown", (e) => {
+    if (e.key === "Shift" && !fanPlacement && !welding)
+        renderer.domElement.style.cursor = "crosshair"
 })
-window.addEventListener('blur', () => { renderer.domElement.style.cursor = '' })
+window.addEventListener("keyup", (e) => {
+    if (e.key === "Shift") renderer.domElement.style.cursor = ""
+})
+window.addEventListener("blur", () => {
+    renderer.domElement.style.cursor = ""
+})
 
-engine.rigidbodies[0].f=true
+engine.rigidbodies[0].f = true
 selectedObject.fxd = true
 
-
-renderer.domElement.addEventListener('pointerdown', (e) => {
+renderer.domElement.addEventListener("pointerdown", (e) => {
     if (fanPlacement) {
         handleFanPlacementClick(e)
         return
@@ -2063,38 +2445,58 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
 
     raycaster.setFromCamera(mouse, camera)
 
-    const markerHit = raycaster.intersectObjects(atts.map(att => att.marker), true)[0]
+    const markerHit = raycaster.intersectObjects(
+        atts.map((att) => att.marker),
+        true,
+    )[0]
     if (markerHit) {
         const att = attFromMarkerHit(markerHit)
         if (att) attachAttControls(att)
         return
     }
 
-    const selectableMeshes = [...cubes, ...balls.map(ball => ball.mesh), ...fanVisuals, ...tcanVisuals.map(item => item.mesh)]
+    const selectableMeshes = [
+        ...cubes,
+        ...balls.map((ball) => ball.mesh),
+        ...fanVisuals,
+        ...tcanVisuals.map((item) => item.mesh),
+    ]
     if (am) selectableMeshes.push(am)
     const intersects = raycaster.intersectObjects(selectableMeshes, true)
     if (intersects.length > 0) {
-        if (transformControls.dragging || intersects[0].object.type === 'TransformControlsPlane') return
+        if (
+            transformControls.dragging ||
+            intersects[0].object.type === "TransformControlsPlane"
+        )
+            return
         exitGroup()
 
         const clickedMesh = intersects[0].object
         const meshIndex = cubes.indexOf(clickedMesh)
-        const ballIndex = balls.findIndex(ball => ball.mesh === clickedMesh)
-        const fanIndex = fanVisuals.findIndex(fanMesh =>
-            fanMesh === clickedMesh || fanMesh.getObjectById(clickedMesh.id) === clickedMesh
+        const ballIndex = balls.findIndex((ball) => ball.mesh === clickedMesh)
+        const fanIndex = fanVisuals.findIndex(
+            (fanMesh) =>
+                fanMesh === clickedMesh ||
+                fanMesh.getObjectById(clickedMesh.id) === clickedMesh,
         )
-        const tcanIndex = tcanVisuals.findIndex(item =>
-            item.mesh === clickedMesh || item.mesh.getObjectById(clickedMesh.id) === clickedMesh
+        const tcanIndex = tcanVisuals.findIndex(
+            (item) =>
+                item.mesh === clickedMesh ||
+                item.mesh.getObjectById(clickedMesh.id) === clickedMesh,
         )
 
         if (am && am.getObjectById(clickedMesh.id) === clickedMesh) {
-            selectedObject = { type: 'adder', ind: 0, fxd: false }
+            selectedObject = { type: "adder", ind: 0, fxd: false }
             if (!welding) transformControls.attach(am)
         } else if (meshIndex !== -1) {
-            selectedObject = { type: 'box', ind: meshIndex, fxd: engine.rigidbodies[meshIndex].f }
+            selectedObject = {
+                type: "box",
+                ind: meshIndex,
+                fxd: engine.rigidbodies[meshIndex].f,
+            }
             if (!welding) transformControls.attach(clickedMesh)
-            if (welding){
-                if (sobjn == 0){
+            if (welding) {
+                if (sobjn == 0) {
                     sobj0 = meshIndex
                     sobjn = 1
                     outlinePass.selectedObjects = [cubes[sobj0]]
@@ -2108,10 +2510,13 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
                     welding = false
                     sobjn = 0
 
-                    tbtns.forEach(btn => btn.classList.remove('active'))
-                    tbtns[0].classList.add('active')
+                    tbtns.forEach((btn) => btn.classList.remove("active"))
+                    tbtns[0].classList.add("active")
 
-                    outlinePass.selectedObjects = [cubes[sobj0], cubes[meshIndex]]
+                    outlinePass.selectedObjects = [
+                        cubes[sobj0],
+                        cubes[meshIndex],
+                    ]
                     setTimeout(() => {
                         outlinePass.selectedObjects = []
                         transformControls.visible = true
@@ -2119,35 +2524,43 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
                 }
             }
         } else if (ballIndex !== -1) {
-            selectedObject = { type: 'ball', ind: ballIndex, fxd: engine.objs[ballIndex].f }
+            selectedObject = {
+                type: "ball",
+                ind: ballIndex,
+                fxd: engine.objs[ballIndex].f,
+            }
             transformControls.attach(clickedMesh)
         } else if (fanIndex !== -1) {
-            selectedObject = { type: 'fan', ind: fanIndex, fxd: true }
+            selectedObject = { type: "fan", ind: fanIndex, fxd: true }
             transformControls.attach(fanVisuals[fanIndex])
         } else if (tcanIndex !== -1) {
-            selectedObject = { type: 'tcan', ind: tcanIndex, fxd: true }
+            selectedObject = { type: "tcan", ind: tcanIndex, fxd: true }
             transformControls.attach(tcanVisuals[tcanIndex].mesh)
         }
     }
 })
-renderer.domElement.addEventListener('pointermove', (e) => {
+renderer.domElement.addEventListener("pointermove", (e) => {
     if (!fanPlacement) return
-    if (fanPlacement.type === 'cloth') return
-    const originOffset = fanPlacement.type === 'fan' && fanPlacement.stage === 'origin'
-        ? Math.max(Number(document.getElementById('frad').value) || 0, 0)
-        : 0
+    if (fanPlacement.type === "cloth") return
+    const originOffset =
+        fanPlacement.type === "fan" && fanPlacement.stage === "origin"
+            ? Math.max(Number(document.getElementById("frad").value) || 0, 0)
+            : 0
     const point = fanPlacementPoint(e, originOffset)
     if (!point) return
-    const cursorIndex = fanPlacement.type === 'fan' && fanPlacement.stage === 'direction' ? 1 : 0
+    const cursorIndex =
+        fanPlacement.type === "fan" && fanPlacement.stage === "direction"
+            ? 1
+            : 0
     fanPlacement.cursors[cursorIndex].position.copy(point)
 })
-window.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return
+window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return
     if (cancelMarquee()) return
     if (groupActive() && !fanPlacement) {
         exitGroup()
         transformControls.detach()
-        selectedObject = { type: 'none', ind: -1, fxd: false }
+        selectedObject = { type: "none", ind: -1, fxd: false }
         return
     }
     cancelFanPlacement()
@@ -2168,7 +2581,7 @@ function dupeBody(body, offset) {
 
     for (let i = 0; i < body.parts.length; i++) {
         const part = body.parts[i]
-        const meshIndex = cubeParts.findIndex(item => item === part)
+        const meshIndex = cubeParts.findIndex((item) => item === part)
         if (meshIndex < 0) continue
 
         const mesh = dupeMesh(cubes[meshIndex])
@@ -2183,44 +2596,46 @@ function dupeBody(body, offset) {
 function dupeBall(ball, meshIndex, offset) {
     const copy = ball.clone()
 
-    ball.p = addVec3(ball.p,offset)
+    ball.p = addVec3(ball.p, offset)
     ball.pp = addVec3(ball.pp, offset)
     engine.objs.push(copy)
     const mesh = dupeMesh(balls[meshIndex].mesh)
     mesh.position.add(new THREE.Vector3(offset.x, offset.y, offset.z))
     scene.add(mesh)
 
-    balls.push({mesh, body:copy})
+    balls.push({ mesh, body: copy })
 }
-window.addEventListener("keydown", (e)=>{
-    if (e.key.toLowerCase() == "d" && (e.ctrlKey || e.metaKey)){
+window.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() == "d" && (e.ctrlKey || e.metaKey)) {
         e.preventDefault()
         let selAmt = groupSel.items.length
-        if (selAmt == 0){
+        if (selAmt == 0) {
             if (selectedObject.type == "none") return
             selAmt = 1
         }
         const selected = selAmt == 1 ? [selectedObject] : groupSel.items
-        selected.forEach(sel=>{
-            switch(sel.type){
+        selected.forEach((sel) => {
+            switch (sel.type) {
                 case "box":
                     const rb = engine.rigidbodies[sel.ind]
                     const clonerb = dupeBody(rb, cloneOffset)
                     break
                 case "ball":
                     const ob = engine.objs[sel.ind]
-                    const cloneba = dupeBall(ob,sel.ind, cloneOffset)
+                    const cloneba = dupeBall(ob, sel.ind, cloneOffset)
                     break
-
             }
         })
     }
-    if ((e.key == "Delete" || e.key == "Backspace") && document.activeElement == renderer.domElement){
+    if (
+        (e.key == "Delete" || e.key == "Backspace") &&
+        document.activeElement == renderer.domElement
+    ) {
         e.preventDefault()
         delCur()
     }
 })
-function processTcanCaptures(){
+function processTcanCaptures() {
     const rigidBodiesBefore = engine.rigidbodies.slice()
     const removed = engine.doTcans()
     if (!removed) return
@@ -2243,30 +2658,36 @@ function processTcanCaptures(){
         VCMs.splice(ind, 1)
         cubeParts.splice(ind, 1)
     }
-    removeAttsForBodies(removed.dIndsR.map(ind => rigidBodiesBefore[ind]).filter(Boolean))
+    removeAttsForBodies(
+        removed.dIndsR.map((ind) => rigidBodiesBefore[ind]).filter(Boolean),
+    )
 
     if (removed.dIndsO.length || removed.dIndsR.length) {
         exitGroup()
         transformControls.detach()
         if (engine.rigidbodies.length) {
-            selectedObject = { type: 'box', ind: 0, fxd: engine.rigidbodies[0].f }
+            selectedObject = {
+                type: "box",
+                ind: 0,
+                fxd: engine.rigidbodies[0].f,
+            }
         } else if (engine.objs.length) {
-            selectedObject = { type: 'ball', ind: 0, fxd: engine.objs[0].f }
+            selectedObject = { type: "ball", ind: 0, fxd: engine.objs[0].f }
         } else if (engine.fans.length) {
-            selectedObject = { type: 'fan', ind: 0, fxd: true }
+            selectedObject = { type: "fan", ind: 0, fxd: true }
         } else if (engine.tcans.length) {
-            selectedObject = { type: 'tcan', ind: 0, fxd: true }
+            selectedObject = { type: "tcan", ind: 0, fxd: true }
         } else {
-            selectedObject = { type: 'none', ind: -1, fxd: false }
+            selectedObject = { type: "none", ind: -1, fxd: false }
         }
     }
 }
-function updateSize(newWidth, newHeight){
+function updateSize(newWidth, newHeight) {
     renderer.setSize(newWidth, newHeight)
     camera.aspect = newWidth / newHeight
-    camera.updateProjectionMatrix();
+    camera.updateProjectionMatrix()
 }
-window.addEventListener("resize", e=>{
+window.addEventListener("resize", (e) => {
     const br = renderer.domElement.getBoundingClientRect()
     updateSize(br.width, br.height)
 })
@@ -2276,7 +2697,7 @@ ggeo = new THREE.BoxGeometry(400, 1, 400)
 ggeo.attributes.position.setUsage(THREE.DynamicDrawUsage)
 const gmaterial = new THREE.MeshStandardMaterial({
     color: 0x999999,
-    roughness: 0.72
+    roughness: 0.72,
 })
 gcube = new THREE.Mesh(ggeo, gmaterial)
 gcube.castShadow = true
@@ -2285,22 +2706,22 @@ gcube.position.set(0, -200, 0)
 function render() {
     const typ = selectedObject.type
     const ind = selectedObject.ind
-    if (transformControls.dragging){
-        if (typ == "box" && ind < engine.rigidbodies.length){
-            engine.rigidbodies[ind].f=true
+    if (transformControls.dragging) {
+        if (typ == "box" && ind < engine.rigidbodies.length) {
+            engine.rigidbodies[ind].f = true
         }
-        if (typ=="ball" && ind < engine.objs.length){
-            engine.objs[ind].f=true
+        if (typ == "ball" && ind < engine.objs.length) {
+            engine.objs[ind].f = true
         }
     } else {
-        if (typ == "box" && ind < engine.rigidbodies.length){
-            engine.rigidbodies[ind].f=selectedObject.fxd
+        if (typ == "box" && ind < engine.rigidbodies.length) {
+            engine.rigidbodies[ind].f = selectedObject.fxd
         }
-        if (typ=="ball" && ind < engine.objs.length){
-            engine.objs[ind].f=selectedObject.fxd
+        if (typ == "ball" && ind < engine.objs.length) {
+            engine.objs[ind].f = selectedObject.fxd
         }
     }
-    if (!paused){
+    if (!paused) {
         engine.step()
         engine.collideAllBalls()
         processTcanCaptures()
@@ -2317,5 +2738,5 @@ function render() {
     renderPipeline.render()
     requestAnimationFrame(render)
 }
-setInterval(updProps,100)
+setInterval(updProps, 100)
 render()
