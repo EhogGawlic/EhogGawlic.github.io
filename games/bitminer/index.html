@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>BitMiner</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="./style.css">
+    </head>
+    <body>
+        <div id="main">
+            <canvas id="canvas"></canvas>
+        </div>
+        <div id="left">
+            <h1>bitminer</h1>
+            <h2>Miners</h2>
+            <p>Click to buy</p>
+            <div id="miners">
+                <div role="button" class="mnr">
+                    <h3>A pencil and paper</h3>
+                    <p>This technically works but is veeeery slow.</p>
+                    <p>Costs ₿0.00002</p>
+                    <p>5s/₿0.000001 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>ENIAC</h3>
+                    <p>super old computer made of not even transistors but VACCUM TUBES.</p>
+                    <p>Costs ₿0.0001</p>
+                    <p>4s/₿0.000005 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>TI-83</h3>
+                    <p>calculator</p>
+                    <p>Costs ₿0.0005</p>
+                    <p>4s/₿0.00002 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>Intel 4004</h3>
+                    <p>The first single-chip CPU.</p>
+                    <p>Costs ₿0.0025</p>
+                    <p>3s/₿0.0001 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>A hacked NES</h3>
+                    <p>this... works?</p>
+                    <p>Costs ₿0.01</p>
+                    <p>3s/₿0.0005 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>Arduino Uno</h3>
+                    <p>I mean, it's a computer... technically.</p>
+                    <p>Costs ₿0.05</p>
+                    <p>3s/₿0.002 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>Raspberry Pi Pico</h3>
+                    <p>Like the previous but faster.</p>
+                    <p>Costs ₿0.2</p>
+                    <p>3s/₿0.01 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>Raspberry Pi Zero</h3>
+                    <p>Like the previous but can actually run Linux.</p>
+                    <p>Costs ₿1</p>
+                    <p>3s/₿0.06 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>old macintosh</h3>
+                    <p>One of those old box-shaped computers.</p>
+                    <p>Costs ₿5</p>
+                    <p>3s/₿0.3 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>iPhone 1</h3>
+                    <p>Well....</p>
+                    <p>Costs ₿20</p>
+                    <p>3s/₿1 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>apple watch</h3>
+                    <p>I think it might be faster than the first iPhone?</p>
+                    <p>Costs ₿100</p>
+                    <p>3s/₿8 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>iPhone 18</h3>
+                    <p>Has an aperture. Well, it's definitely faster than the previous.</p>
+                    <p>Costs ₿500</p>
+                    <p>2s/₿25 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>chromebook</h3>
+                    <p>An actual MODERN LAPTOP. It's not very fast though/</p>
+                    <p>Costs ₿2000</p>
+                    <p>2s/₿100 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>macbook</h3>
+                    <p>An actual good laptop.</p>
+                    <p>Costs ₿5000</p>
+                    <p>2s/₿300 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>windows laptop</h3>
+                    <p>A laptop, running Windows 11 (full with 90% bloatware! only needs 16GB of RAM!)</p>
+                    <p>Costs ₿20000</p>
+                    <p>2s/₿1000 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>gaming laptop</h3>
+                    <p>A laptop, running Steam OS and an RTX 4050. 32GB RAM because Sam Altman won't give us half of it.</p>
+                    <p>Costs ₿100000</p>
+                    <p>2s/₿5000 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>Work PC</h3>
+                    <p>Those PCs made by Dell or whatever.</p>
+                    <p>Costs ₿500000</p>
+                    <p>2s/₿2000 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>Gaming PC</h3>
+                    <p>A gaming PC with an RTX 4090!</p>
+                    <p>Costs ₿2000000</p>
+                    <p>2s/₿100000 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>A server</h3>
+                    <p>You stole it from Sam Altman <s>wow you robber</s> THANK YOU!</p>
+                    <p>Costs ₿10000000</p>
+                    <p>2s/₿500000 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>A server rack</h3>
+                    <p>Like 10 of the previous or whatever.</p>
+                    <p>Costs ₿100000000</p>
+                    <p>2s/₿500000 per pixel</p>
+                </div>
+                <div role="button" class="mnr">
+                    <h3>AI datacenter</h3>
+                    <p>So I heard you bought a Claude subscription?</p>
+                    <p>Costs ₿1000000000</p>
+                    <p>1s/₿2500000 per pixel</p>
+                </div>
+            </div>
+        </div>
+        <div id="bottom">
+            
+        </div>
+        <div id="top">
+
+        </div>
+        <script src="./main.js"></script>
+    </body>
+</html>
